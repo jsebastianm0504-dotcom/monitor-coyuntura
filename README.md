@@ -1,0 +1,88 @@
+# Monitor de coyuntura de Colombia
+
+Tablero web personal que descarga, valida y muestra indicadores económicos, sociales y de
+seguridad de Colombia. Se actualiza solo cada día con GitHub Actions y se publica en
+Streamlit Community Cloud. Costo: cero pesos.
+
+## Estado
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 0 | Entorno: estructura, dependencias, pruebas | Hecha |
+| 1 | Diccionario de series y verificación de fuentes | Pendiente |
+| 2 | Extractores por fuente | Pendiente |
+| 3 | Transformaciones, validaciones y `estado_fuentes` | Pendiente |
+| 4 | Workflow diario de GitHub Actions | Pendiente |
+| 5 | App Streamlit | Pendiente |
+| 6 | Indicadores complementarios y "Qué cambió esta semana" | Pendiente |
+
+## Instalación (Windows, PowerShell)
+
+Requiere Python 3.12.
+
+```powershell
+cd "$HOME\Desktop\Proyecto coyuntura"
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Con Anaconda, la alternativa equivalente es:
+
+```powershell
+conda create -n coyuntura python=3.12
+conda activate coyuntura
+pip install -r requirements.txt
+```
+
+## Comandos de uso diario
+
+```powershell
+pytest              # corre todas las pruebas
+ruff check .        # revisa errores de estilo y bugs comunes
+ruff format .       # da formato al código
+```
+
+## Mapa del repositorio
+
+```
+catalogo/indicadores.csv         Catálogo de indicadores (fuente de verdad de metadatos)
+config/series.yaml               Una receta por serie
+extractores/<fuente>.py          Un módulo por fuente
+pipeline/transformar.py          Transformaciones declaradas en las recetas
+pipeline/validar.py              Validaciones antes de guardar
+pipeline/actualizar.py           Orquestador
+data/raw/                        Descargas crudas con fecha (no se versionan)
+data/manual/                     Plantillas CSV que se llenan a mano
+data/processed/series.parquet    Todas las series en formato largo
+data/processed/estado_fuentes.parquet
+app/Inicio.py, app/pages/        App de Streamlit
+tests/, tests/fixtures/          Pruebas y archivos de ejemplo
+.github/workflows/actualizar.yml Ejecución diaria a las 11:00 UTC (6:00 a. m. en Colombia)
+```
+
+## Contratos de datos
+
+1. **Extractores.** Todo extractor expone `extraer(receta: dict) -> pd.DataFrame` en formato
+   largo con las columnas `fecha` (primer día del periodo), `id`, `territorio` (código
+   DIVIPOLA: `"00"` nacional, 2 dígitos departamento, 5 municipio), `valor` (float),
+   `unidad`, `fuente`, `fecha_descarga`.
+2. **Recetas.** Cada serie tiene una receta en `config/series.yaml` (el esquema está
+   comentado al inicio del archivo).
+3. **Transformaciones.** `var_anual`, `var_mensual`, `media_movil_3`, `acumulado_12`,
+   `tasa_100k`, `real`, `percentil_historico`, `z`.
+4. **Estado de fuentes.** Por serie: último dato, última descarga exitosa, último error y
+   número de filas.
+
+## Reglas clave
+
+- Ningún dato, URL o código de serie se escribe sin haberlo verificado en vivo.
+- Las fuentes sin acceso estable se marcan como `manual` y tienen plantilla en `data/manual/`.
+- Las claves de API van en variables de entorno o en los Secrets de GitHub, nunca en el código.
+- Una fuente por serie. Cada descarga reemplaza la serie completa (hay revisiones).
+
+## Notas técnicas
+
+- `catalogo/indicadores.csv` viene codificado en UTF-8 con BOM. Léelo con
+  `pd.read_csv(..., encoding="utf-8-sig")` para que la primera columna se llame `Bloque`
+  y no `\ufeffBloque`.

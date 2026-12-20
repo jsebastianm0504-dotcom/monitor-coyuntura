@@ -1,0 +1,22 @@
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secretos: claves de API van en variables de entorno o en Secrets de GitHub
+.env
+.streamlit/secrets.toml
+
+# Descargas crudas: se regeneran cada día; no se versionan
+data/raw/*
+!data/raw/.gitkeep
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
