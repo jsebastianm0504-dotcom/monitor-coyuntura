@@ -1,0 +1,23 @@
+# Recetas de series: una entrada por serie. Se llena en la Fase 1.
+#
+# Esquema de cada receta (contrato 2):
+#
+# - id: str                  # identificador único, p. ej. "ipc_total"
+#   nombre: str              # nombre legible
+#   extractor: str           # módulo en extractores/, p. ej. "banrep"
+#   parametros:              # lo que el extractor necesita para descargar
+#     url: str
+#     codigo_serie: str      # opcional, según la fuente
+#     hoja: str              # opcional, para Excel
+#     filas: [int, int]      # opcional, rango de filas útiles
+#   frecuencia: str          # diaria | semanal | mensual | trimestral | anual | eventual
+#   unidad: str
+#   territorio: str          # "00" nacional, 2 dígitos depto., 5 municipio, o "departamental"
+#   transformaciones: [str]  # var_anual, var_mensual, media_movil_3, acumulado_12,
+#                            # tasa_100k, real, percentil_historico, z
+#   alertas:                 # umbrales de validación y alerta
+#     minimo: float
+#     maximo: float
+#   quiebres: []             # cambios de base o de metodología detectados (fecha y nota)
+
+series: []
