@@ -29,6 +29,13 @@ DF_TES  → COL,D,TES_10Y_COP,PP,...,2026-12-11,13.35 | TES_1Y_COP 12.95 | TES_5
 
 Nota: la TRM trae una fila por día calendario (repite el valor en fines de semana y festivos).
 
+## Cómo se descargó (Fase 1)
+
+El espacio de trabajo de Claude no llega a estos dominios. La verificación se hizo con el
+navegador integrado de la app de escritorio, en el computador del usuario y con su permiso.
+Las muestras de BanRep quedaron en `tests/fixtures/banrep/`. Los Excel del DANE no se
+versionan (pesan 0,3–2 MB); en la Fase 2 se guardarán recortes pequeños como fixtures.
+
 ## Enlaces encontrados
 
 | Serie(s) | Fuente | URL o endpoint | Formato | Estado |
@@ -36,13 +43,13 @@ Nota: la TRM trae una fila por día calendario (repite el valor en fines de sema
 | TRM | BanRep SDMX | `totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TRM,1.0/` | CSV | **verificado**: 12.809 obs. diarias, 1991-11-27 a 2026-12-21 (incluye fines de semana con el valor vigente) |
 | Tasa de política monetaria | BanRep SDMX | `.../BANREP.CIE,DF_TPM,1.0/` | CSV | **verificado**: diaria desde 1999-01-04 (10.210 obs.) y mensual (335 obs.); 12,25 % al 2026-12-18 |
 | TES 1, 5 y 10 años | BanRep SDMX | `.../BANREP.CIE,DF_TES,1.0/` | CSV | **verificado**: medidas `TES_{1,5,10}Y_COP` y `TES_{1,5,10}Y_RVU` (UVR), frecuencias D/W/M desde 2003-01-02 |
-| PIB real y por ramas | DANE | `/files/operaciones/PIB/anex-ProduccionConstantes-IIItrim2026.xlsx` | xlsx | enlace verificado |
-| PIB por componentes del gasto | DANE | `/files/operaciones/PIB/anex-GastoConstantes-IIItrim2026.xlsx` | xlsx | enlace verificado |
-| ISE | DANE | `/files/operaciones/ISE/anex-ISE-9actividades-oct2026.xlsx` | xlsx | enlace verificado |
-| PIB departamental | DANE | `/files/operaciones/PIB/anex-PIBDep-departamento-2025pr.xlsx` | xlsx | enlace verificado |
-| IPI | DANE | `/files/operaciones/IPI/anex-IPI-oct2026.xlsx` | xlsx | enlace verificado |
-| EMMET | DANE | `/files/operaciones/EMMET/anex-EMMET-EnfoqueTerritorial-oct2026.xlsx` | xlsx | enlace verificado |
-| EMC | DANE | `/files/operaciones/EMC/anex-EMC-ComercioalpormenorDep-oct2026.xlsx` | xlsx | enlace verificado |
+| PIB real y por ramas | DANE | `/files/operaciones/PIB/anex-ProduccionConstantes-IIItrim2026.xlsx` | xlsx | **verificado**: Cuadro 1 = 12 ramas, originales; Cuadro 4 = 12 ramas, desestacionalizado. Formato ancho (años en fila 6, trimestres I–IV en fila 7, desde 2005) |
+| PIB por componentes del gasto | DANE | `/files/operaciones/PIB/anex-GastoConstantes-IIItrim2026.xlsx` | xlsx | **verificado**: Cuadro 1 originales, Cuadro 2 desestacionalizado; formato ancho trimestral |
+| ISE | DANE | `/files/operaciones/ISE/anex-ISE-9actividades-oct2026.xlsx` | xlsx | **verificado**: Cuadro 1 originales, Cuadro 2 desestacionalizado, Cuadro 3 tendencia-ciclo; ancho (años fila 5, meses fila 6, desde 2005) |
+| PIB departamental | DANE | `/files/operaciones/PIB/anex-PIBDep-departamento-2025pr.xlsx` | xlsx | **verificado**: Cuadro 1 precios corrientes, Cuadro 2 volumen (ref. 2015), 2005–2025pr |
+| IPI | DANE | `/files/operaciones/IPI/anex-IPI-oct2026.xlsx` | xlsx | **verificado**: hoja 3 en formato largo (código, año, mes, descripción, índice; base 2018=100, desde 2014). Total = código `T_IPI` |
+| EMMET | DANE | `/files/operaciones/EMMET/anex-EMMET-EnfoqueTerritorial-oct2026.xlsx` | xlsx | **verificado**: hoja "13. Índices Departamentos" para series; hojas 1–12 son variaciones del mes |
+| EMC | DANE | `/files/operaciones/EMC/anex-EMC-ComercioalpormenorDep-oct2026.xlsx` | xlsx | **verificado**: hoja 3.2 = índices de ventas reales por departamento; 3.3 = personal ocupado |
 | Licencias (ELIC) | DANE | `/files/operaciones/ELIC/anex-ELIC-SerieCoberGeo-oct2026.xlsx` | xlsx | enlace verificado |
 | IPC total y divisiones | DANE | `/files/operaciones/IPC/nov2026/anex-IPC-Indices-nov2026.xlsx`, `anex-IPC-Variacion-nov2026.xlsx` | xlsx | enlace verificado |
 | IPC sin alimentos ni regulados | DANE (el catálogo dice BanRep) | `/files/operaciones/IPC/nov2026/anex-IPC-sinAlimentosRegulados-nov2026.xlsx` | xlsx | enlace verificado |
