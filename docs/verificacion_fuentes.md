@@ -58,11 +58,12 @@ versionan (pesan 0,3–2 MB); en la Fase 2 se guardarán recortes pequeños como
 | Exportaciones (total, tradicionales) | DANE | `/files/operaciones/EXPORTACIONES/anex-EXPORTACIONES-SerieCafeCarbonPetroleoNotradicionales-oct2026.xlsx` | xlsx | **verificado**: hoja "Tra y Notra", mensual desde 1992-01, miles de USD FOB y toneladas por producto |
 | Importaciones CUODE | DANE | `/files/operaciones/IMP/anex-IMP-ImpoClasiCUODE-sep2026.xlsx` | xlsx | **no sirve para la serie mensual**: es **anual** (1999–2026). Buscar la CUODE mensual en `anex-IMP-sep2026.xlsx`: **pendiente** |
 | Balanza comercial | DANE | `/files/operaciones/BCOM/anex-BCOM-Mensual-sep2026.xlsx` | xlsx | **verificado**: formato largo mensual desde 2007-01 (exportaciones, importaciones, balanza; millones de USD) |
-| Pobreza monetaria, extrema, Gini | DANE | `/files/operaciones/PM/anex-PM-TotalNacional-2025.xlsx`, `anex-PMDepartamental-2025.xlsx` | xlsx | enlace verificado |
+| Pobreza monetaria, extrema, Gini | DANE | `/files/operaciones/PM/anex-PM-TotalNacional-2025.xlsx`, `anex-PMDepartamental-2025.xlsx` | xlsx | **verificado el nacional**: hojas de incidencia de pobreza, pobreza extrema, Gini e ingreso per cápita, 2012–2025, grandes dominios y 23 ciudades. Departamental: pendiente de leer |
 | IPM | DANE | `/files/operaciones/PM/anex-PMultidimensional-Departamental-2025.xlsx` | xlsx | enlace verificado |
 | Victimización y percepción | DANE ECSC | `/files/operaciones/ECSC/anex-ECSC-2024.xlsx` | xlsx | enlace verificado |
 | Proyecciones de población | DANE | `/files/censo2018/proyecciones-de-poblacion/Departamental/PPED-AreaSexoEdadDep-2018-2050_VP.xlsx` | xlsx | enlace verificado |
-| Homicidio, hurto a personas, extorsión, secuestro | Policía | `policia.gov.co/sites/default/files/C.S_DELICTIVO_MENSUAL_ANUAL_2020_2026.xlsx` | xlsx | enlace verificado |
+| Homicidio, extorsión, secuestro | Policía | `policia.gov.co/sites/default/files/C.S_DELICTIVO_MENSUAL_ANUAL_2020_2026.xlsx` (40 MB) | xlsx | **verificado**: Cuadro 2 homicidio intencional, Cuadro 8 extorsión, Cuadro 11 retención ilegal (secuestro). Filas = departamento y municipio **con código DIVIPOLA** (`05 - ANTIOQUIA`, `05001 - Medellín`); columnas = año → mes → arma o medio. Solo 2020–2026 |
+| Hurto a personas | Policía | mismo archivo | xlsx | **pendiente**: el Cuadro 10 trae "hurtos en todas sus modalidades", sin separar hurto a personas |
 | Cartera, calidad de cartera | Superfinanciera | página `superfinanciera.gov.co/publicaciones/10115251/` | ? | pendiente |
 | Recaudo tributario | DIAN | página `dian.gov.co/dian/cifras/Paginas/EstadisticasRecaudo.aspx` | ? | pendiente |
 | Deuda bruta y neta GNC | MinHacienda | página `minhacienda.gov.co/politica-fiscal/cifras-de-politica-fiscal/gobierno-nacional-central/deuda` | ? | pendiente |
