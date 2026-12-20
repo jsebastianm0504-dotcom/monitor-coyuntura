@@ -50,14 +50,14 @@ versionan (pesan 0,3–2 MB); en la Fase 2 se guardarán recortes pequeños como
 | IPI | DANE | `/files/operaciones/IPI/anex-IPI-oct2026.xlsx` | xlsx | **verificado**: hoja 3 en formato largo (código, año, mes, descripción, índice; base 2018=100, desde 2014). Total = código `T_IPI` |
 | EMMET | DANE | `/files/operaciones/EMMET/anex-EMMET-EnfoqueTerritorial-oct2026.xlsx` | xlsx | **verificado**: hoja "13. Índices Departamentos" para series; hojas 1–12 son variaciones del mes |
 | EMC | DANE | `/files/operaciones/EMC/anex-EMC-ComercioalpormenorDep-oct2026.xlsx` | xlsx | **verificado**: hoja 3.2 = índices de ventas reales por departamento; 3.3 = personal ocupado |
-| Licencias (ELIC) | DANE | `/files/operaciones/ELIC/anex-ELIC-SerieCoberGeo-oct2026.xlsx` | xlsx | enlace verificado |
-| IPC total y divisiones | DANE | `/files/operaciones/IPC/nov2026/anex-IPC-Indices-nov2026.xlsx`, `anex-IPC-Variacion-nov2026.xlsx` | xlsx | enlace verificado |
-| IPC sin alimentos ni regulados | DANE (el catálogo dice BanRep) | `/files/operaciones/IPC/nov2026/anex-IPC-sinAlimentosRegulados-nov2026.xlsx` | xlsx | enlace verificado |
-| Desempleo, ocupación, TGP | DANE GEIH | `/files/operaciones/GEIH/anex-GEIH-oct2026.xlsx`, `anex-GEIH-Desestacionalizado-oct2026.xlsx` | xlsx | enlace verificado |
-| Informalidad | DANE GEIH | `/files/operaciones/GEIH/anex-GEIHEISS-ago-oct2026.xlsx` | xlsx | enlace verificado |
-| Exportaciones (total, tradicionales) | DANE | `/files/operaciones/EXPORTACIONES/anex-EXPORTACIONES-SerieCafeCarbonPetroleoNotradicionales-oct2026.xlsx` | xlsx | enlace verificado |
-| Importaciones CUODE | DANE | `/files/operaciones/IMP/anex-IMP-ImpoClasiCUODE-sep2026.xlsx` | xlsx | enlace verificado |
-| Balanza comercial | DANE | `/files/operaciones/BCOM/anex-BCOM-Mensual-sep2026.xlsx` | xlsx | enlace verificado |
+| Licencias (ELIC) | DANE | `/files/operaciones/ELIC/anex-ELIC-SerieCoberGeo-oct2026.xlsx` | xlsx | **verificado**: hoja "1. Área aprobada", mensual desde 2005, columnas por cobertura (77, 88, 302 municipios y Nacional). **Quiebre de cobertura**: elegir una sola columna |
+| IPC total y divisiones | DANE | `/files/operaciones/IPC/nov2026/anex-IPC-Indices-nov2026.xlsx`, `anex-IPC-Variacion-nov2026.xlsx` | xlsx | **verificado solo el total**: índice empalmado 2003–2026 (base dic 2018=100), formato meses × años. Las divisiones de gasto no están en estos anexos: **pendiente** |
+| IPC sin alimentos ni regulados | DANE (el catálogo dice BanRep) | `/files/operaciones/IPC/nov2026/anex-IPC-sinAlimentosRegulados-nov2026.xlsx` | xlsx | **verificado**: hoja 2, formato largo (año, mes, índice, var. mensual/año corrido/anual), **solo desde enero de 2019** |
+| Desempleo, ocupación, TGP | DANE GEIH | `/files/operaciones/GEIH/anex-GEIH-oct2026.xlsx`, `anex-GEIH-Desestacionalizado-oct2026.xlsx` | xlsx | **verificado**: hoja "Total nacional" mensual desde 2001 (TGP, TO, TD por filas; años y meses en columnas). El desestacionalizado trae Total nacional y 13 ciudades |
+| Informalidad | DANE GEIH | `/files/operaciones/GEIH/anex-GEIHEISS-ago-oct2026.xlsx` | xlsx | **verificado**: hoja "Prop informalidad" (13 y 23 ciudades) y "Total nacional" (ocupados formales e informales). El nombre cambia con cada trimestre móvil |
+| Exportaciones (total, tradicionales) | DANE | `/files/operaciones/EXPORTACIONES/anex-EXPORTACIONES-SerieCafeCarbonPetroleoNotradicionales-oct2026.xlsx` | xlsx | **verificado**: hoja "Tra y Notra", mensual desde 1992-01, miles de USD FOB y toneladas por producto |
+| Importaciones CUODE | DANE | `/files/operaciones/IMP/anex-IMP-ImpoClasiCUODE-sep2026.xlsx` | xlsx | **no sirve para la serie mensual**: es **anual** (1999–2026). Buscar la CUODE mensual en `anex-IMP-sep2026.xlsx`: **pendiente** |
+| Balanza comercial | DANE | `/files/operaciones/BCOM/anex-BCOM-Mensual-sep2026.xlsx` | xlsx | **verificado**: formato largo mensual desde 2007-01 (exportaciones, importaciones, balanza; millones de USD) |
 | Pobreza monetaria, extrema, Gini | DANE | `/files/operaciones/PM/anex-PM-TotalNacional-2025.xlsx`, `anex-PMDepartamental-2025.xlsx` | xlsx | enlace verificado |
 | IPM | DANE | `/files/operaciones/PM/anex-PMultidimensional-Departamental-2025.xlsx` | xlsx | enlace verificado |
 | Victimización y percepción | DANE ECSC | `/files/operaciones/ECSC/anex-ECSC-2024.xlsx` | xlsx | enlace verificado |
