@@ -17,13 +17,25 @@ Fecha de la revisión: 2026-12-20.
   CSV, pero solo cubre TRM, TPM, IBR, DTF, TIB, UVR, TES cero cupón, COLCAP y agregados
   monetarios. Para IPC básico, balanza de pagos y tasas de colocación falta otra ruta.
 
+## Evidencia BanRep (consulta del 2026-12-20)
+
+Consulta: `?startPeriod=2026-10&endPeriod=2026-12&dimensionAtObservation=TIME_PERIOD&detail=full&format=csv`
+
+```
+DF_TRM  → D,COP,USD,...,2026-12-19,3445.69 ... 2026-12-21,3445.69   (columna de valor: OBS_VALUE)
+DF_TPM  → COL,D,IRCBRM01,PA,...,2026-12-18,12.25
+DF_TES  → COL,D,TES_10Y_COP,PP,...,2026-12-11,13.35 | TES_1Y_COP 12.95 | TES_5Y_COP 13.26
+```
+
+Nota: la TRM trae una fila por día calendario (repite el valor en fines de semana y festivos).
+
 ## Enlaces encontrados
 
 | Serie(s) | Fuente | URL o endpoint | Formato | Estado |
 |---|---|---|---|---|
-| TRM | BanRep SDMX | `totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TRM,1.0/` | CSV | pendiente de descarga |
-| Tasa de política monetaria | BanRep SDMX | `.../BANREP.CIE,DF_TPM,1.0/` | CSV | pendiente de descarga |
-| TES 1, 5 y 10 años | BanRep SDMX | `.../BANREP.CIE,DF_TES,1.0/` | CSV | pendiente de descarga |
+| TRM | BanRep SDMX | `totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TRM,1.0/` | CSV | **verificado**: 12.809 obs. diarias, 1991-11-27 a 2026-12-21 (incluye fines de semana con el valor vigente) |
+| Tasa de política monetaria | BanRep SDMX | `.../BANREP.CIE,DF_TPM,1.0/` | CSV | **verificado**: diaria desde 1999-01-04 (10.210 obs.) y mensual (335 obs.); 12,25 % al 2026-12-18 |
+| TES 1, 5 y 10 años | BanRep SDMX | `.../BANREP.CIE,DF_TES,1.0/` | CSV | **verificado**: medidas `TES_{1,5,10}Y_COP` y `TES_{1,5,10}Y_RVU` (UVR), frecuencias D/W/M desde 2003-01-02 |
 | PIB real y por ramas | DANE | `/files/operaciones/PIB/anex-ProduccionConstantes-IIItrim2026.xlsx` | xlsx | enlace verificado |
 | PIB por componentes del gasto | DANE | `/files/operaciones/PIB/anex-GastoConstantes-IIItrim2026.xlsx` | xlsx | enlace verificado |
 | ISE | DANE | `/files/operaciones/ISE/anex-ISE-9actividades-oct2026.xlsx` | xlsx | enlace verificado |
