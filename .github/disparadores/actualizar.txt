@@ -1,1 +1,1 @@
-primera ejecución del workflow diario
+segunda ejecución: comprobar que no hace commit si nada cambió
