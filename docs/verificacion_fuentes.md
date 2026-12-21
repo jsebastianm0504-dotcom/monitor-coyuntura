@@ -29,6 +29,14 @@ DF_TES  → COL,D,TES_10Y_COP,PP,...,2026-12-11,13.35 | TES_1Y_COP 12.95 | TES_5
 
 Nota: la TRM trae una fila por día calendario (repite el valor en fines de semana y festivos).
 
+## Decisiones del usuario (2026-12-21)
+
+1. Se usa el servicio interno del portal de BanRep (suameca) para las series que no están en SDMX.
+2. Inflación básica (sin alimentos ni regulados): fuente DANE, desde 2019-01.
+3. Licencias de construcción: solo la cobertura de 77 municipios, sin empalmar.
+4. Importaciones CUODE: la serie anual tal como la publica el DANE.
+5. Masacres y líderes sociales: fuente Defensoría del Pueblo (falta verificar su publicación de masacres).
+
 ## Cómo se descargó (Fase 1)
 
 El espacio de trabajo de Claude no llega a estos dominios. La verificación se hizo con el

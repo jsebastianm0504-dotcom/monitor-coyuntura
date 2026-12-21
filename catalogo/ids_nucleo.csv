@@ -23,7 +23,7 @@ catalogo_fila,indicador,id,estado
 49,Desempleo e informalidad por departamento,lab_informalidad_dep,pendiente
 55,Exportaciones totales (FOB),ext_exportaciones,verificado
 56,Exportaciones tradicionales vs. no tradicionales,ext_exportaciones_tradicionales,verificado
-58,Importaciones (CIF) por uso económico (CUODE),ext_importaciones_cuode,pendiente
+58,Importaciones (CIF) por uso económico (CUODE),ext_importaciones_cuode,verificado
 59,Balanza comercial,ext_balanza_comercial,verificado
 60,Cuenta corriente,ext_cuenta_corriente,verificado
 61,Inversión extranjera directa,ext_ied,pendiente

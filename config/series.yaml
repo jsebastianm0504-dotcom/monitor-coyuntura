@@ -168,7 +168,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/construccion/licencias-de-construccion
     patron_enlace: anex-ELIC-SerieCoberGeo-.*\.xlsx
     hoja: 1. Área aprobada
-    columna_cobertura: null
+    columna_total: Total
+    columna_cobertura: 77 municipios
   frecuencia: mensual
   unidad: metros cuadrados
   territorio: '00'
@@ -178,8 +179,8 @@ series:
   alertas: {}
   quiebres:
   - tipo: cobertura
-    nota: 'columnas de 77, 88 y 302 municipios y Nacional; no se empalma: falta elegir la columna (decisión
-      del usuario)'
+    nota: el anexo trae columnas de 77, 88 y 302 municipios y Nacional; se usa solo la de 77 municipios
+      (decisión del usuario, 2026-12-21), sin empalmar
 - id: sec_petroleo
   nombre: Producción fiscalizada de petróleo
   catalogo_fila: 22
@@ -250,7 +251,7 @@ series:
   - var_mensual
   alertas: {}
   quiebres: []
-  notas: 'fuente DANE, solo desde 2019-01. El catálogo dice BanRep: decisión del usuario'
+  notas: fuente DANE por decisión del usuario (2026-12-21); la serie empieza en 2019-01
 - id: pre_ipc_divisiones
   nombre: IPC por divisiones de gasto
   catalogo_fila: 33
@@ -442,16 +443,24 @@ series:
 - id: ext_importaciones_cuode
   nombre: Importaciones CIF por uso económico (CUODE)
   catalogo_fila: 58
-  estado: pendiente
+  estado: verificado
   extractor: dane_excel
-  parametros: {}
-  frecuencia: mensual
-  unidad: miles de USD CIF
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/importaciones
+    patron_enlace: anex-IMP-ImpoClasiCUODE-.*\.xlsx
+    hoja: CUODE
+    formato: ancho_anual
+  frecuencia: anual
+  unidad: millones de USD CIF
   territorio: '00'
-  transformaciones: []
-  alertas: {}
+  transformaciones:
+  - var_anual
+  alertas:
+    minimo: 0
   quiebres: []
-  notas: 'los anexos solo traen el mes y el acumulado del año, no la serie: decisión del usuario'
+  desglose: bienes de consumo, materias primas e intermedios, bienes de capital
+  notas: serie anual tal como la publica el DANE (decisión del usuario, 2026-12-21); el catálogo pedía
+    mensual. El último año es parcial (acumulado a la fecha de corte)
 - id: ext_balanza_comercial
   nombre: Balanza comercial
   catalogo_fila: 59
@@ -485,7 +494,8 @@ series:
   - acumulado_12
   alertas: {}
   quiebres: []
-  notas: 'servicio interno del portal de BanRep, no documentado: decisión del usuario'
+  notas: servicio interno del portal de BanRep, no documentado; su uso fue aprobado por el usuario (2026-12-21).
+    Si cambia, la serie pasa a manual
 - id: ext_ied
   nombre: Inversión extranjera directa
   catalogo_fila: 61
@@ -990,13 +1000,15 @@ series:
   extractor: manual
   parametros:
     plantilla: data/manual/con_masacres.csv
+    fuente: Defensoría del Pueblo
   frecuencia: mensual
   unidad: eventos
   territorio: departamental
   transformaciones: []
   alertas: {}
   quiebres: []
-  notas: 'una sola fuente por serie: falta elegir Indepaz u ONU (decisión del usuario)'
+  notas: 'fuente Defensoría del Pueblo (decisión del usuario, 2026-12-21). El catálogo citaba Indepaz
+    y ONU: falta verificar que la Defensoría publique un conteo de masacres'
 - id: con_lideres_sociales
   nombre: Asesinatos de líderes sociales
   catalogo_fila: 159
@@ -1004,13 +1016,14 @@ series:
   extractor: manual
   parametros:
     plantilla: data/manual/con_lideres_sociales.csv
+    fuente: Defensoría del Pueblo
   frecuencia: mensual
   unidad: casos
   territorio: departamental
   transformaciones: []
   alertas: {}
   quiebres: []
-  notas: 'una sola fuente por serie: falta elegir Indepaz, Defensoría u ONU'
+  notas: fuente Defensoría del Pueblo (decisión del usuario, 2026-12-21)
 - id: con_desplazamiento
   nombre: Desplazamiento forzado
   catalogo_fila: 161
