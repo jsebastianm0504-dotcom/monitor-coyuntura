@@ -3,7 +3,10 @@
 import io
 import json
 import logging
+import tempfile
+from pathlib import Path
 
+import certifi
 import pandas as pd
 
 from extractores.comun import armar_salida, descargar
@@ -11,6 +14,20 @@ from extractores.comun import armar_salida, descargar
 log = logging.getLogger(__name__)
 FUENTE = "Banco de la República"
 ZONA = "America/Bogota"
+INTERMEDIO = Path(__file__).resolve().parents[1] / "certs" / "suameca_intermedio.pem"
+
+
+def _verificacion_suameca() -> bool | str:
+    """El servidor de suameca no envía su certificado intermedio (GeoTrust EV RSA CA G2).
+
+    Si el repositorio lo tiene en certs/, se arma un paquete certifi + intermedio para validar
+    la conexión sin desactivar TLS.
+    """
+    if not INTERMEDIO.exists():
+        return True
+    paquete = Path(tempfile.gettempdir()) / "coyuntura_ca_suameca.pem"
+    paquete.write_bytes(Path(certifi.where()).read_bytes() + b"\n" + INTERMEDIO.read_bytes())
+    return str(paquete)
 
 
 def leer_sdmx(contenido: bytes, receta: dict) -> pd.DataFrame:

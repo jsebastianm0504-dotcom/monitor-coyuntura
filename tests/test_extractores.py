@@ -347,3 +347,14 @@ def test_dane_extraer_varios_archivos_manda_el_primero(monkeypatch: pytest.Monke
     nacional = leer_dane("pobreza_nacional.xlsx", "soc_pobreza_monetaria")
     assert valor(df, "2021-01-01") == valor(nacional, "2021-01-01")
     assert valor(df, "2012-01-01") == 41  # solo existe en el archivo nacional
+
+
+def test_fred_api_json_descarta_no_numericos() -> None:
+    contenido = (
+        b'{"observations": [{"realtime_start": "2026-12-20", "realtime_end": "2026-12-20", '
+        b'"date": "2026-12-14", "value": "."}, {"realtime_start": "2026-12-20", '
+        b'"realtime_end": "2026-12-20", "date": "2026-12-15", "value": "83.33"}]}'
+    )
+    df = fred.leer_api(contenido, RECETAS["int_brent"])
+    validar_contrato(df)
+    assert len(df) == 1 and valor(df, "2026-12-15") == 83.33

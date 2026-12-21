@@ -35,7 +35,9 @@ _ultima_peticion = 0.0
 _CACHE: dict[tuple, bytes] = {}
 
 
-def descargar(url: str, params: dict | None = None, intentos: int = 3) -> bytes:
+def descargar(
+    url: str, params: dict | None = None, intentos: int = 3, verificar: bool | str = True
+) -> bytes:
     """Descarga una URL con User-Agent descriptivo, pausa entre peticiones y reintentos.
 
     Guarda en memoria lo descargado durante la ejecución: si dos series usan el mismo anexo,
@@ -43,11 +45,13 @@ def descargar(url: str, params: dict | None = None, intentos: int = 3) -> bytes:
     """
     clave = (url, tuple(sorted((params or {}).items())))
     if clave not in _CACHE:
-        _CACHE[clave] = _descargar_sin_cache(url, params, intentos)
+        _CACHE[clave] = _descargar_sin_cache(url, params, intentos, verificar)
     return _CACHE[clave]
 
 
-def _descargar_sin_cache(url: str, params: dict | None, intentos: int) -> bytes:
+def _descargar_sin_cache(
+    url: str, params: dict | None, intentos: int, verificar: bool | str
+) -> bytes:
     """Petición HTTP con pausa mínima entre llamadas y reintentos con espera creciente."""
     global _ultima_peticion
     for intento in range(1, intentos + 1):
@@ -56,12 +60,19 @@ def _descargar_sin_cache(url: str, params: dict | None, intentos: int) -> bytes:
             time.sleep(espera)
         _ultima_peticion = time.monotonic()
         try:
-            r = requests.get(url, params=params, timeout=120, headers={"User-Agent": USER_AGENT})
+            r = requests.get(
+                url,
+                params=params,
+                timeout=120,
+                headers={"User-Agent": USER_AGENT},
+                verify=verificar,
+            )
             r.raise_for_status()
-            log.info("Descargado %s (%d bytes)", r.url, len(r.content))
+            log.info("Descargado %s (%d bytes)", url, len(r.content))  # sin parámetros: claves
             return r.content
         except requests.RequestException as error:
-            log.warning("Intento %d/%d falló para %s: %s", intento, intentos, url, error)
+            motivo = type(error).__name__
+            log.warning("Intento %d/%d falló para %s: %s", intento, intentos, url, motivo)
             if intento == intentos:
                 raise
             time.sleep(PAUSA_SEG * intento * 2)

@@ -33,36 +33,22 @@ def leer(contenido: bytes, receta: dict, anio: int) -> pd.DataFrame:
         c: mes_a_numero(df.iat[h, c]) for c in df.columns if c >= 5 and mes_a_numero(df.iat[h, c])
     }
     cuerpo = df.iloc[h + 1 :]
-    filas = []
-    total = cuerpo[cuerpo[0].map(normalizar) == "TOTAL GENERAL"]
-    for c, mes in meses.items():
-        if not total.empty and pd.notna(total.iat[0, c]):
-            filas.append(
-                {"territorio": "00", "fecha": pd.Timestamp(anio, mes, 1), "valor": total.iat[0, c]}
-            )
-    campos = cuerpo[cuerpo[4].notna()]
-    sin_codigo = set()
-    for nombre, grupo in campos.groupby(0):
-        codigo = codigo_departamento(nombre)
-        if codigo is None:
-            sin_codigo.add(nombre)
-            continue
-        for c, mes in meses.items():
-            valores = pd.to_numeric(grupo[c], errors="coerce")
-            if valores.notna().any():
-                filas.append(
-                    {
-                        "territorio": codigo,
-                        "fecha": pd.Timestamp(anio, mes, 1),
-                        "valor": valores.sum(),
-                    }
-                )
+    campos = cuerpo[cuerpo[4].notna()].copy()
+    campos["territorio"] = campos[0].map(codigo_departamento)
+    sin_codigo = set(campos.loc[campos["territorio"].isna(), 0])
     if sin_codigo:
-        log.warning(
-            "ANH %d: departamentos sin código DIVIPOLA (solo cuentan en el total): %s",
-            anio,
-            sin_codigo,
-        )
+        log.warning("ANH %d: sin código DIVIPOLA (solo cuentan en el total): %s", anio, sin_codigo)
+    total = cuerpo[cuerpo[0].map(normalizar) == "TOTAL GENERAL"]
+    filas = []
+    for c, mes in meses.items():
+        fecha = pd.Timestamp(anio, mes, 1)
+        valores = pd.to_numeric(campos[c], errors="coerce")
+        if valores.notna().sum() == 0:
+            continue
+        nacional = total.iat[0, c] if not total.empty else valores.sum()
+        filas.append({"territorio": "00", "fecha": fecha, "valor": nacional})
+        por_depto = valores.groupby(campos["territorio"]).sum(min_count=1).dropna()
+        filas += [{"territorio": t, "fecha": fecha, "valor": v} for t, v in por_depto.items()]
     return armar_salida(pd.DataFrame(filas), receta, FUENTE)
 
 
