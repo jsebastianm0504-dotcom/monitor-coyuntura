@@ -13,6 +13,7 @@ import pandas as pd
 from extractores.comun import (
     TRIMESTRES,
     armar_salida,
+    codigo_departamento,
     descargar,
     fila_que_empieza,
     leer_hoja,
@@ -29,7 +30,7 @@ def _es_anio(v: object) -> bool:
     """'2005', 2005, 2005.0, '2026p', '2025pr', '2026p*' → True."""
     if isinstance(v, float) and v.is_integer():
         v = int(v)
-    return bool(re.fullmatch(r"(19|20)\d{2}\s*(p|pr|r)?\*?", str(v).strip()))
+    return bool(re.fullmatch(r"(19|20)\d{2}\s*(p|pr|r)?\**", str(v).strip()))
 
 
 def _anio(v: object) -> int:
@@ -195,6 +196,106 @@ def _poblacion(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.concat([dep, nacional], ignore_index=True)
 
 
+def _territorio(nombre: object) -> str | None:
+    """'Nacional' o 'Total Nacional' → '00'; nombre de departamento → código; otro → None."""
+    if normalizar(nombre) in {"NACIONAL", "TOTAL NACIONAL"}:
+        return "00"
+    return codigo_departamento(nombre)
+
+
+def _territorios_por_anios(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Primera tabla de la hoja: territorios en filas, años en columnas.
+
+    Si cada año tiene subcolumnas (Total, Cabeceras...), se usa `subcolumna`.
+    """
+    h = next(i for i in range(len(df)) if sum(_es_anio(v) for v in df.iloc[i, 1:]) >= 2)
+    anios = df.iloc[h].where(df.iloc[h].map(_es_anio)).ffill()
+    columnas = [c for c in df.columns if c > 0 and pd.notna(anios[c])]
+    inicio = h + 1
+    if "subcolumna" in p:
+        columnas = [c for c in columnas if _prefijo(df.iat[h + 1, c], p["subcolumna"])]
+        inicio = h + 2
+    filas = []
+    for i in range(inicio, len(df)):
+        nombre = df.iat[i, 0]
+        if pd.isna(nombre):
+            if filas:
+                break
+            continue
+        territorio = _territorio(nombre)
+        if territorio is None:
+            continue
+        for c in columnas:
+            filas.append({"territorio": territorio, "fecha": pd.Timestamp(_anio(anios[c]), 1, 1),
+                          "valor": df.iat[i, c]})  # fmt: skip
+    return pd.DataFrame(filas)
+
+
+def _pib_departamental(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Bloques por departamento ('Antioquia: valor agregado...'); se toma la fila del PIB."""
+    filas = []
+    territorio, anios = None, {}
+    for i in range(len(df)):
+        celda = df.iat[i, 0]
+        if pd.notna(celda) and ":" in str(celda) and "VALOR AGREGADO" in normalizar(celda):
+            territorio = codigo_departamento(str(celda).split(":")[0])
+            anios = {}
+            continue
+        if not anios and _es_anio(df.iat[i, 3]):
+            for c in range(3, df.shape[1]):
+                if not _es_anio(df.iat[i, c]):
+                    break
+                anios[c] = _anio(df.iat[i, c])
+            continue
+        if territorio and anios and _prefijo(df.iat[i, 2], p["fila"]):
+            for c, anio in anios.items():
+                filas.append({"territorio": territorio, "fecha": pd.Timestamp(anio, 1, 1),
+                              "valor": df.iat[i, c]})  # fmt: skip
+            territorio = None
+    return pd.DataFrame(filas)
+
+
+def _emmet(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Hoja larga: departamento, año, mes, clase industrial ('Total') y columnas de índices."""
+    h = fila_que_empieza(df, 0, "DEPARTAMENTO")
+    col = next(c for c in df.columns if _prefijo(df.iat[h, c], p["columna"]))
+    cuerpo = df.iloc[h + 1 :]
+    cuerpo = cuerpo[cuerpo[3].map(normalizar) == "TOTAL"]
+    filas = []
+    for _, fila in cuerpo.iterrows():
+        territorio = codigo_departamento(fila[0])
+        if territorio and str(fila[1]).strip().isdigit():
+            fecha = pd.Timestamp(int(fila[1]), int(fila[2]), 1)
+            filas.append({"territorio": territorio, "fecha": fecha, "valor": fila[col]})
+    return pd.DataFrame(filas)
+
+
+def _emc_departamentos(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Un bloque de columnas por departamento; la primera columna de cada bloque es el total."""
+    h = fila_que_empieza(df, 0, "Año")
+    grupos = {
+        c: codigo_departamento(df.iat[h - 1, c]) for c in df.columns if pd.notna(df.iat[h - 1, c])
+    }
+    anios = df[0].where(df[0].map(_es_anio)).ffill()
+    filas = []
+    for i in range(h + 1, len(df)):
+        mes = mes_a_numero(df.iat[i, 1])
+        if mes is None or pd.isna(anios[i]):
+            continue
+        fecha = pd.Timestamp(_anio(anios[i]), mes, 1)
+        for c, territorio in grupos.items():
+            if territorio:
+                filas.append({"territorio": territorio, "fecha": fecha, "valor": df.iat[i, c]})
+    return pd.DataFrame(filas)
+
+
+def _ecsc(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Tabla 'Tasas' del Cuadro 1: un dato nacional por archivo (año de referencia)."""
+    h = fila_que_empieza(df, 0, "Tasas")
+    i = fila_que_empieza(df.iloc[h:], 0, p["fila"])
+    return pd.DataFrame([{"fecha": pd.Timestamp(_anio(df.iat[h, 1]), 1, 1), "valor": df.iat[i, 1]}])
+
+
 LECTORES = {
     "ancho_trimestral": lambda df, p: _ancho(df, p, "trimestral"),
     "ancho_mensual": lambda df, p: _ancho(df, p, "mensual"),
@@ -205,6 +306,11 @@ LECTORES = {
     "ancho_anual": _ancho_anual,
     "licencias": _licencias,
     "poblacion": _poblacion,
+    "territorios_por_anios": _territorios_por_anios,
+    "pib_departamental": _pib_departamental,
+    "emmet": _emmet,
+    "emc_departamentos": _emc_departamentos,
+    "ecsc": _ecsc,
 }
 
 
@@ -221,8 +327,19 @@ def leer(contenido: bytes, receta: dict) -> pd.DataFrame:
 
 
 def extraer(receta: dict) -> pd.DataFrame:
-    """Resuelve el enlace vigente del anexo, lo descarga y lo lee."""
+    """Resuelve el enlace vigente de cada anexo, lo descarga y lo lee.
+
+    Si `patron_enlace` es una lista (p. ej. archivo nacional y departamental), se leen todos y,
+    ante fechas repetidas, manda el primero de la lista.
+    """
     p = receta["parametros"]
-    url = p.get("url") or resolver_enlace(p["pagina"], patron=p["patron_enlace"])
-    log.info("%s: anexo %s", receta["id"], url)
-    return leer(descargar(url), receta)
+    if p.get("url"):
+        return leer(descargar(p["url"]), receta)
+    patrones = p["patron_enlace"] if isinstance(p["patron_enlace"], list) else [p["patron_enlace"]]
+    partes = []
+    for patron in patrones:
+        url = resolver_enlace(p["pagina"], patron=patron)
+        log.info("%s: anexo %s", receta["id"], url)
+        partes.append(leer(descargar(url), receta))
+    datos = pd.concat(partes, ignore_index=True)
+    return datos.drop_duplicates(["fecha", "id", "territorio"], keep="first").reset_index(drop=True)

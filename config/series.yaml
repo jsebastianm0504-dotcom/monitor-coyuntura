@@ -123,6 +123,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-departamentales
     patron_enlace: anex-PIBDep-departamento-.*\.xlsx
     hoja: Cuadro 2
+    formato: pib_departamental
+    fila: PIB DEPARTAMENTAL
   frecuencia: anual
   unidad: miles de millones de pesos encadenados (2015)
   territorio: departamental
@@ -131,8 +133,7 @@ series:
   alertas:
     minimo: 0
   quiebres: []
-  notas: el último año es provisional (pr). fuente verificada; el lector del anexo está pendiente (Fase
-    2b)
+  notas: el último año es provisional (pr)
 - id: sec_ipi
   nombre: Índice de Producción Industrial, total
   catalogo_fila: 12
@@ -161,6 +162,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-manufacturera-con-enfoque-territorial-emmet
     patron_enlace: anex-EMMET-EnfoqueTerritorial-.*\.xlsx
     hoja: 13. Índices Departamentos
+    formato: emmet
+    columna: Producción Real
   frecuencia: mensual
   unidad: índice
   territorio: departamental
@@ -168,7 +171,6 @@ series:
   - var_anual
   alertas: {}
   quiebres: []
-  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: sec_emc_ventas
   nombre: 'EMC: índice de ventas reales del comercio minorista por departamento'
   catalogo_fila: 14
@@ -178,6 +180,7 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-interno/encuesta-mensual-de-comercio-emc
     patron_enlace: anex-EMC-ComercioalpormenorDep-.*\.xlsx
     hoja: '3.2'
+    formato: emc_departamentos
   frecuencia: mensual
   unidad: índice
   territorio: departamental
@@ -185,7 +188,6 @@ series:
   - var_anual
   alertas: {}
   quiebres: []
-  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: sec_licencias_area
   nombre: Área aprobada en licencias de construcción
   catalogo_fila: 17
@@ -858,8 +860,11 @@ series:
   extractor: dane_excel
   parametros:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
-    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
+    patron_enlace: &id003
+    - anex-PM-TotalNacional-.*\.xlsx
+    - anex-PMDepartamental-.*\.xlsx
     hoja: Pobreza Monetaria Act.Met.
+    formato: territorios_por_anios
   frecuencia: anual
   unidad: porcentaje de personas
   territorio: 00 y departamental
@@ -869,8 +874,7 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
-  notas: departamental solo 2021–2025 y 23 departamentos + Bogotá. fuente verificada; el lector del anexo
-    está pendiente (Fase 2b)
+  notas: departamental solo 2021–2025 y 23 departamentos + Bogotá
 - id: soc_pobreza_extrema
   nombre: Incidencia de pobreza monetaria extrema
   catalogo_fila: 115
@@ -878,9 +882,9 @@ series:
   extractor: dane_excel
   parametros:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
-    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
-    hoja: null
-    nota_hoja: hoja de pobreza extrema; nombre exacto se fija en la Fase 2
+    patron_enlace: *id003
+    hoja: Pobreza Extrema Act.Met.
+    formato: territorios_por_anios
   frecuencia: anual
   unidad: porcentaje de personas
   territorio: 00 y departamental
@@ -889,7 +893,6 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
-  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: soc_ipm
   nombre: Índice de Pobreza Multidimensional
   catalogo_fila: 116
@@ -899,6 +902,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-multidimensional
     patron_enlace: anex-PMultidimensional-Departamental-.*\.xlsx
     hoja: IPM_Departamentos
+    formato: territorios_por_anios
+    subcolumna: Total
   frecuencia: anual
   unidad: porcentaje de personas
   territorio: departamental
@@ -907,7 +912,7 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
-  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
+  notas: el anexo departamental no trae el total nacional; está en anex-PMultidimensional-AAAA.xlsx (pendiente)
 - id: soc_gini
   nombre: Coeficiente de Gini
   catalogo_fila: 117
@@ -915,9 +920,9 @@ series:
   extractor: dane_excel
   parametros:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
-    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
-    hoja: null
-    nota_hoja: hoja Gini; nombre exacto se fija en la Fase 2
+    patron_enlace: *id003
+    hoja: Gini
+    formato: territorios_por_anios
   frecuencia: anual
   unidad: índice 0–1
   territorio: 00 y departamental
@@ -926,7 +931,6 @@ series:
     minimo: 0
     maximo: 1
   quiebres: []
-  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: soc_poblacion
   nombre: Proyecciones de población
   catalogo_fila: 134
@@ -1028,7 +1032,7 @@ series:
   quiebres: []
   notas: el cuadro mensual trae hurtos en todas sus modalidades, sin separar personas
 - id: seg_victimizacion
-  nombre: Victimización y percepción de inseguridad (ECSC)
+  nombre: Tasa de victimización (ECSC)
   catalogo_fila: 154
   estado: verificado
   extractor: dane_excel
@@ -1036,14 +1040,16 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/seguridad-y-defensa/encuesta-de-convivencia-y-seguridad-ciudadana-ecsc
     patron_enlace: anex-ECSC-\d{4}\.xlsx
     hoja: Cuadro 1
+    formato: ecsc
+    fila: VICTIMIZACIÓN
   frecuencia: anual
   unidad: porcentaje de personas
   territorio: '00'
   transformaciones: []
   alertas: {}
   quiebres: []
-  notas: 'un archivo por año: la serie se arma juntando anexos anuales. fuente verificada; el lector del
-    anexo está pendiente (Fase 2b)'
+  notas: un dato nacional por archivo (año de referencia anterior al de la encuesta); la historia requiere
+    los anexos de años anteriores (pendiente). La percepción de inseguridad está en otro cuadro (pendiente)
 - id: con_masacres
   nombre: Masacres
   catalogo_fila: 158
