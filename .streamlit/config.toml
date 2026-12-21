@@ -1,0 +1,13 @@
+# Tema claro fijo: la paleta de colores por bloque está validada sobre fondo blanco.
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f5f5"
+textColor = "#191919"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

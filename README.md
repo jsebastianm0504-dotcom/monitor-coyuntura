@@ -13,7 +13,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 | 2 | Extractores por fuente | Hecha para las 40 recetas verificadas (prueba en vivo en Actions) |
 | 3 | Transformaciones, validaciones y `estado_fuentes` | Hecha |
 | 4 | Workflow diario de GitHub Actions | Hecha |
-| 5 | App Streamlit | Pendiente |
+| 5 | App Streamlit | Hecha (falta publicarla en Streamlit Community Cloud) |
 | 6 | Indicadores complementarios y "Qué cambió esta semana" | Pendiente |
 
 ## Instalación (Windows, PowerShell)
@@ -122,6 +122,35 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
   and variables → Actions) para evitar los bloqueos 403.
 - GitHub desactiva los workflows programados de un repositorio público tras 60 días sin
   actividad. Si eso pasa, se reactiva con el botón **Enable workflow** en Actions.
+
+## App (Streamlit)
+
+Cuatro páginas, todas leen `data/processed/` con DuckDB:
+
+- **Inicio**: una tarjeta por serie con total nacional: último dato, cambio en un año y
+  evolución reciente. En índices y PIB el número grande es la variación anual. Verde o rojo
+  según si el cambio es favorable; gris cuando no tiene un sentido claro (TRM, tasas).
+- **Series**: historia de cualquier serie, territorio y transformación, con el hallazgo como
+  título, fuente y fecha de descarga visibles, quiebres marcados y tabla de datos.
+- **Territorios**: departamentos de mayor a menor en un periodo, con el total nacional como
+  referencia (en delitos, la tasa por 100.000 habitantes de los últimos 12 meses).
+- **Estado de fuentes**: resultado de la última actualización por receta.
+
+Colores: uno fijo por bloque (`COLOR_BLOQUE` en `app/logica.py`), tomados de una paleta
+categórica validada para daltonismo; el tema es claro fijo (`.streamlit/config.toml`).
+
+Correrla en el computador: `streamlit run app/Inicio.py`.
+
+### Publicarla gratis en Streamlit Community Cloud (una sola vez)
+
+1. Entrar a share.streamlit.io con la cuenta de GitHub dueña del repositorio.
+2. **Create app** → «Yup, I have an app».
+3. Repository: `jsebastianm0504-dotcom/monitor-coyuntura`; Branch: `main`;
+   Main file path: `app/Inicio.py`.
+4. **Advanced settings** → Python version: 3.12 → Save.
+
+Cada commit del workflow diario cambia los datos del repositorio y la app los toma sola; la
+caché de la app dura una hora.
 
 ## Notas técnicas
 

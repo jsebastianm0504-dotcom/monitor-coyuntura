@@ -707,7 +707,7 @@ series:
     maximo: 40
   quiebres: []
 - id: mer_tes_1a
-  nombre: Tasa cero cupón TES en pesos a 1 años
+  nombre: Tasa cero cupón TES en pesos a 1 año
   catalogo_fila: 95
   estado: verificado
   extractor: banrep_sdmx
