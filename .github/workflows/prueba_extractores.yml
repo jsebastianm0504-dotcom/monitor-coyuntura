@@ -1,5 +1,5 @@
-# Prueba en vivo del pipeline completo (Fase 3): descarga, valida, transforma y guarda
-# data/processed/ y docs/estado_fuentes.md. La actualización diaria llega en la Fase 4.
+# Prueba en vivo de los extractores (no guarda datos, solo el informe docs/prueba_en_vivo.md).
+# Los datos los guarda el workflow diario "Actualizar datos" (actualizar.yml).
 # Se corre a mano desde la pestaña Actions o al cambiar el archivo disparador.
 name: Prueba en vivo de extractores
 
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: prueba-extractores
+  group: datos
   cancel-in-progress: false
 
 jobs:
@@ -46,15 +46,15 @@ jobs:
               echo '```'
             } > docs/diagnostico_tls.md
           fi
-      - run: python -m pipeline.actualizar
+      - run: python -m pipeline.prueba_en_vivo
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - name: Guardar el informe en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/estado_fuentes.md data/processed
+          git add docs/prueba_en_vivo.md docs/diagnostico_tls.md
           if [ -d certs ]; then git add certs; fi
-          git commit -m "Prueba en vivo del pipeline: datos y estado de fuentes" || exit 0
+          git commit -m "Informe de la prueba en vivo de extractores" || exit 0
           git pull --rebase
           git push

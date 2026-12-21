@@ -10,7 +10,11 @@ Salidas:
 - data/processed/estado_fuentes.parquet: una fila por receta.
 - docs/estado_fuentes.md: la misma tabla, legible en GitHub.
 
-Uso: python -m pipeline.actualizar [--solo ID ...]
+Uso: python -m pipeline.actualizar [--solo ID ...] [--umbral-fallos 0.5]
+
+Si nada cambió (sin contar las fechas de ejecución), no reescribe ningún archivo; así el
+workflow diario no hace commits vacíos. Termina con código 1 si falla más de la mitad de las
+fuentes automáticas, para que GitHub avise.
 """
 
 import argparse
@@ -214,13 +218,50 @@ def actualizar(
     estado = estado.reindex(columns=COLUMNAS_ESTADO).sort_values("receta").reset_index(drop=True)
     for col in ["ultimo_dato", "ultima_descarga_exitosa", "ultimo_intento"]:
         estado[col] = pd.to_datetime(estado[col])
+    series = series.sort_values(["receta", "id", "territorio", "fecha"]).reset_index(drop=True)
+    if not hubo_cambios(series, guardadas, estado, estado_viejo):
+        log.info("Sin cambios en datos ni en el estado de las fuentes: no se reescriben archivos")
+        return estado
     ruta_series.parent.mkdir(parents=True, exist_ok=True)
-    series.sort_values(["receta", "id", "territorio", "fecha"]).to_parquet(ruta_series, index=False)
+    series.to_parquet(ruta_series, index=False)
     estado.to_parquet(ruta_estado, index=False)
     ruta_informe.parent.mkdir(parents=True, exist_ok=True)
     ruta_informe.write_text(a_markdown(estado), encoding="utf-8")
     log.info("Guardadas %d filas de %d recetas", len(series), series["receta"].nunique())
     return estado
+
+
+def _comparable(df: pd.DataFrame, ignorar: list[str], orden: list[str]) -> pd.DataFrame:
+    """Copia sin columnas de fecha de ejecución, ordenada y en texto, para comparar."""
+    if df.empty:
+        return pd.DataFrame()
+    base = df.drop(columns=[c for c in ignorar if c in df.columns])
+    return base.sort_values(orden).reset_index(drop=True).astype(str)
+
+
+def hubo_cambios(
+    series: pd.DataFrame,
+    series_viejas: pd.DataFrame,
+    estado: pd.DataFrame,
+    estado_viejo: pd.DataFrame,
+) -> bool:
+    """True si cambió algún dato o el resultado de una fuente (sin contar fechas de ejecución)."""
+    orden = ["receta", "id", "territorio", "fecha"]
+    sin_fechas = ["fecha_descarga"]
+    if not _comparable(series, sin_fechas, orden).equals(
+        _comparable(series_viejas, sin_fechas, orden)
+    ):
+        return True
+    marcas = ["ultima_descarga_exitosa", "ultimo_intento"]
+    return not _comparable(estado, marcas, ["receta"]).equals(
+        _comparable(estado_viejo, marcas, ["receta"])
+    )
+
+
+def resumen_fallos(estado: pd.DataFrame) -> tuple[int, int]:
+    """(recetas automáticas con error en esta corrida, recetas automáticas)."""
+    automaticas = estado[estado["estado_receta"] == "verificado"]
+    return int(automaticas["resultado"].str.startswith("error").sum()), len(automaticas)
 
 
 def cargar_todas_o(recetas: list[dict], raiz: Path) -> list[dict]:
@@ -236,6 +277,10 @@ def main() -> None:
     )
     parser = argparse.ArgumentParser(description="Actualiza las series del monitor")
     parser.add_argument("--solo", nargs="*", help="IDs de receta a actualizar")
+    parser.add_argument(
+        "--umbral-fallos", type=float, default=0.5,
+        help="Termina con error si falla más de esta fracción de fuentes automáticas",
+    )  # fmt: skip
     args = parser.parse_args()
     recetas = cargar_recetas()
     if args.solo:
@@ -243,6 +288,11 @@ def main() -> None:
     estado = actualizar(recetas)
     malas = estado[estado["resultado"].str.startswith("error")]
     log.info("%d recetas con error: %s", len(malas), ", ".join(malas["receta"]))
+    fallos, total = resumen_fallos(estado)
+    if total and fallos / total > args.umbral_fallos:
+        log.error("Fallaron %d de %d fuentes automáticas (más del %.0f %%)",
+                  fallos, total, args.umbral_fallos * 100)  # fmt: skip
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

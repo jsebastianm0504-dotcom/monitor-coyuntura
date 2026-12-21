@@ -12,7 +12,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 | 1 | Diccionario de series y verificación de fuentes | Hecha (con pendientes) |
 | 2 | Extractores por fuente | Hecha para las 40 recetas verificadas (prueba en vivo en Actions) |
 | 3 | Transformaciones, validaciones y `estado_fuentes` | Hecha |
-| 4 | Workflow diario de GitHub Actions | Pendiente |
+| 4 | Workflow diario de GitHub Actions | Hecha |
 | 5 | App Streamlit | Pendiente |
 | 6 | Indicadores complementarios y "Qué cambió esta semana" | Pendiente |
 
@@ -105,12 +105,23 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 - Las claves de API van en variables de entorno o en los Secrets de GitHub, nunca en el código.
 - Una fuente por serie. Cada descarga reemplaza la serie completa (hay revisiones).
 
-## Prueba en vivo del pipeline
+## Actualización diaria (GitHub Actions)
 
-En GitHub, pestaña **Actions → Prueba en vivo de extractores → Run workflow**. Corre
-`pipeline.actualizar` y guarda `data/processed/` y `docs/estado_fuentes.md`. (`python -m
-pipeline.prueba_en_vivo` sigue disponible para probar solo los extractores.) Opcional: guardar una clave gratuita de FRED como Secret
-`FRED_API_KEY` (Settings → Secrets and variables → Actions) para evitar los bloqueos 403.
+- **Workflow "Actualizar datos"** (`.github/workflows/actualizar.yml`): corre todos los días a
+  las 11:00 UTC (6:00 a. m. en Colombia). GitHub puede retrasar unos minutos las ejecuciones
+  programadas. También se lanza a mano en **Actions → Actualizar datos → Run workflow**.
+- Hace commit de `data/processed/` y `docs/estado_fuentes.md` solo si cambió algún dato o el
+  resultado de alguna fuente. Las fechas de ejecución no cuentan como cambio.
+- Si falla más de la mitad de las fuentes automáticas, guarda lo que haya y la ejecución queda
+  en rojo; GitHub avisa por correo al dueño del repositorio. Una fuente caída sola no pone la
+  ejecución en rojo: aparece como `error_conserva` en `docs/estado_fuentes.md`.
+- El resumen de cada ejecución (pestaña Actions) lista las fuentes con error o aviso.
+- **Workflow "Prueba en vivo de extractores"**: solo prueba los extractores y escribe
+  `docs/prueba_en_vivo.md`; no guarda datos.
+- Opcional: guardar una clave gratuita de FRED como Secret `FRED_API_KEY` (Settings → Secrets
+  and variables → Actions) para evitar los bloqueos 403.
+- GitHub desactiva los workflows programados de un repositorio público tras 60 días sin
+  actividad. Si eso pasa, se reactiva con el botón **Enable workflow** en Actions.
 
 ## Notas técnicas
 

@@ -225,3 +225,42 @@ def test_solo_una_receta_conserva_las_demas(entorno):
     assert len(series.query("id == 'pre_ipc_total'")) == 2
     assert len(series.query("id == 'fis_recaudo'")) == 3
     assert len(pd.read_parquet(rutas[1])) == 3
+
+
+def test_sin_cambios_no_reescribe(entorno):
+    raiz, rutas = entorno
+    respuestas = {
+        "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+        "fis_recaudo": descarga("fis_recaudo", [50, 55]),
+    }
+    a.actualizar(RECETAS, rutas, falso(respuestas), raiz)
+    antes = [r.stat().st_mtime_ns for r in rutas]
+    copia = {k: v.assign(fecha_descarga=pd.Timestamp("2026-12-21")) for k, v in respuestas.items()}
+    a.actualizar(RECETAS, rutas, falso(copia), raiz)
+    assert [r.stat().st_mtime_ns for r in rutas] == antes
+    respuestas["fis_recaudo"] = descarga("fis_recaudo", [50, 56])  # revisión de un dato
+    a.actualizar(RECETAS, rutas, falso(respuestas), raiz)
+    assert rutas[0].stat().st_mtime_ns != antes[0]
+
+
+def test_un_error_nuevo_cuenta_como_cambio(entorno):
+    raiz, rutas = entorno
+    respuestas = {
+        "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+        "fis_recaudo": descarga("fis_recaudo", [50, 55]),
+    }
+    a.actualizar(RECETAS, rutas, falso(respuestas), raiz)
+    antes = rutas[1].stat().st_mtime_ns
+    respuestas["fis_recaudo"] = ConnectionError("502")
+    a.actualizar(RECETAS, rutas, falso(respuestas), raiz)
+    assert rutas[1].stat().st_mtime_ns != antes
+
+
+def test_resumen_fallos():
+    estado = pd.DataFrame(
+        {
+            "estado_receta": ["verificado", "verificado", "verificado", "manual"],
+            "resultado": ["ok", "error_conserva", "error_sin_datos", "manual_vacia"],
+        }
+    )
+    assert a.resumen_fallos(estado) == (2, 3)

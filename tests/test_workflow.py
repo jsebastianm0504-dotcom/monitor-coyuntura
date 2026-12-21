@@ -1,0 +1,35 @@
+"""Pruebas del workflow diario (estructura, no ejecución)."""
+
+from pathlib import Path
+
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+WORKFLOW = RAIZ / ".github" / "workflows" / "actualizar.yml"
+
+
+def cargar() -> dict:
+    with open(WORKFLOW, encoding="utf-8") as archivo:
+        return yaml.safe_load(archivo)
+
+
+def test_horario_y_disparo_manual():
+    disparadores = cargar()[True]  # YAML lee la clave "on" como True
+    assert disparadores["schedule"] == [{"cron": "0 11 * * *"}]
+    assert "workflow_dispatch" in disparadores
+
+
+def test_permiso_de_escritura_y_sin_ejecuciones_simultaneas():
+    flujo = cargar()
+    assert flujo["permissions"] == {"contents": "write"}
+    assert flujo["concurrency"]["cancel-in-progress"] is False
+
+
+def test_corre_el_pipeline_y_solo_guarda_datos():
+    pasos = cargar()["jobs"]["actualizar"]["steps"]
+    comandos = "\n".join(p.get("run", "") for p in pasos)
+    assert "python -m pipeline.actualizar" in comandos
+    assert "git add data/processed docs/estado_fuentes.md" in comandos
+    assert "git diff --cached --quiet" in comandos
+    pipeline = next(p for p in pasos if p.get("id") == "pipeline")
+    assert pipeline["env"]["FRED_API_KEY"] == "${{ secrets.FRED_API_KEY }}"
