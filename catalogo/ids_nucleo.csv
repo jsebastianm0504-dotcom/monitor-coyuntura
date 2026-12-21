@@ -1,0 +1,62 @@
+catalogo_fila,indicador,id,estado
+2,PIB real,act_pib_real,verificado
+3,PIB por ramas de actividad (12 ramas),act_pib_ramas,verificado
+4,"PIB por componentes del gasto (consumo de hogares, inversión, gasto público, exportaciones, importaciones)",act_pib_gasto,verificado
+6,Indicador de Seguimiento a la Economía (ISE),act_ise,verificado
+7,PIB departamental,act_pib_dep,verificado
+12,Índice de Producción Industrial (IPI),sec_ipi,verificado
+13,Encuesta Mensual Manufacturera con Enfoque Territorial (EMMET),sec_emmet_produccion,verificado
+14,Encuesta Mensual de Comercio (EMC),sec_emc_ventas,verificado
+17,Licencias de construcción (ELIC),sec_licencias_area,verificado
+22,Producción de petróleo,sec_petroleo,verificado
+30,IPC total,pre_ipc_total,verificado
+31,IPC sin alimentos,pre_ipc_sin_alimentos,pendiente
+32,IPC sin alimentos ni regulados (inflación básica),pre_ipc_sar,verificado
+33,"IPC por divisiones de gasto (alimentos, arriendos, servicios públicos, transporte)",pre_ipc_divisiones,pendiente
+39,Expectativas de inflación de analistas (12 y 24 meses),pre_expectativas_inflacion,manual
+45,Tasa de desempleo,lab_desempleo,verificado
+45,Tasa de desempleo,lab_desempleo_desest,verificado
+46,Tasa de ocupación y tasa global de participación,lab_ocupacion,verificado
+46,Tasa de ocupación y tasa global de participación,lab_tgp,verificado
+48,Tasa de informalidad,lab_informalidad,verificado
+49,Desempleo e informalidad por departamento,lab_desempleo_dep,pendiente
+49,Desempleo e informalidad por departamento,lab_informalidad_dep,pendiente
+55,Exportaciones totales (FOB),ext_exportaciones,verificado
+56,Exportaciones tradicionales vs. no tradicionales,ext_exportaciones_tradicionales,verificado
+58,Importaciones (CIF) por uso económico (CUODE),ext_importaciones_cuode,pendiente
+59,Balanza comercial,ext_balanza_comercial,verificado
+60,Cuenta corriente,ext_cuenta_corriente,verificado
+61,Inversión extranjera directa,ext_ied,pendiente
+68,Recaudo tributario bruto,fis_recaudo_bruto,verificado
+69,Balance fiscal del Gobierno Nacional Central (total y primario),fis_balance_gnc,manual
+72,Deuda bruta y neta del GNC,fis_deuda_gnc,manual
+76,"Calificación soberana (S&P, Moody's, Fitch)",fis_calificacion,manual
+81,Cartera bruta total,fin_cartera_bruta,pendiente
+82,"Cartera por modalidad (comercial, consumo, vivienda, microcrédito)",fin_cartera_modalidad,pendiente
+83,Indicador de calidad de cartera (cartera vencida / total),fin_calidad_cartera,pendiente
+85,Tasas de interés de colocación por modalidad,fin_tasas_colocacion,pendiente
+92,Tasa Representativa del Mercado (TRM),mer_trm,verificado
+93,Tasa de política monetaria,mer_tpm,verificado
+95,"Curva de rendimientos de los TES (1, 5 y 10 años)",mer_tes_1a,verificado
+95,"Curva de rendimientos de los TES (1, 5 y 10 años)",mer_tes_5a,verificado
+95,"Curva de rendimientos de los TES (1, 5 y 10 años)",mer_tes_10a,verificado
+99,Índice de Confianza del Consumidor (ICC),exp_icc,manual
+100,Índice de Confianza Industrial (ICI),exp_ici,manual
+103,"Expectativas de crecimiento, tasa de política y TRM (analistas)",exp_analistas,manual
+106,Precio del petróleo Brent,int_brent,verificado
+109,Tasa de fondos federales (Fed),int_fed_techo,verificado
+109,Tasa de fondos federales (Fed),int_fed_piso,verificado
+114,Pobreza monetaria,soc_pobreza_monetaria,verificado
+115,Pobreza monetaria extrema,soc_pobreza_extrema,verificado
+116,Índice de Pobreza Multidimensional (IPM),soc_ipm,verificado
+117,Coeficiente de Gini,soc_gini,verificado
+134,Proyecciones de población,soc_poblacion,verificado
+139,Homicidio intencional,seg_homicidio,verificado
+145,Extorsión,seg_extorsion,verificado
+146,Secuestro (extorsivo y simple),seg_secuestro,verificado
+141,Hurto a personas,seg_hurto_personas,pendiente
+154,Victimización y percepción de inseguridad,seg_victimizacion,verificado
+158,Masacres,con_masacres,manual
+159,Asesinatos de líderes sociales y defensores de DD. HH.,con_lideres_sociales,manual
+161,Desplazamiento forzado,con_desplazamiento,pendiente
+170,Hectáreas de coca,con_coca,pendiente

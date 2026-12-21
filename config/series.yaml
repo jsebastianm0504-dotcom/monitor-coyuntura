@@ -1,23 +1,1039 @@
-# Recetas de series: una entrada por serie. Se llena en la Fase 1.
+# Recetas de series (Fase 1). Una entrada por serie.
 #
-# Esquema de cada receta (contrato 2):
+# Campos (contrato 2):
+#   id, nombre, catalogo_fila (fila del CSV del catálogo, contando el encabezado como 1),
+#   estado (verificado | pendiente | manual), extractor, parametros, frecuencia, unidad,
+#   territorio, transformaciones, alertas {minimo, maximo}, quiebres [{fecha, tipo, nota}].
+#   Opcionales: desglose (la receta produce varias series hijas; los IDs hijos se fijan en la
+#   Fase 2) y notas.
 #
-# - id: str                  # identificador único, p. ej. "ipc_total"
-#   nombre: str              # nombre legible
-#   extractor: str           # módulo en extractores/, p. ej. "banrep"
-#   parametros:              # lo que el extractor necesita para descargar
-#     url: str
-#     codigo_serie: str      # opcional, según la fuente
-#     hoja: str              # opcional, para Excel
-#     filas: [int, int]      # opcional, rango de filas útiles
-#   frecuencia: str          # diaria | semanal | mensual | trimestral | anual | eventual
-#   unidad: str
-#   territorio: str          # "00" nacional, 2 dígitos depto., 5 municipio, o "departamental"
-#   transformaciones: [str]  # var_anual, var_mensual, media_movil_3, acumulado_12,
-#                            # tasa_100k, real, percentil_historico, z
-#   alertas:                 # umbrales de validación y alerta
-#     minimo: float
-#     maximo: float
-#   quiebres: []             # cambios de base o de metodología detectados (fecha y nota)
+# Reglas: ningún parámetro se escribe sin verificarlo. Las recetas "pendiente" no tienen
+# parámetros. Las "manual" apuntan a su plantilla en data/manual/.
+# Los anexos DANE cambian de nombre cada mes: "patron_enlace" es una expresión regular que se
+# busca entre los enlaces de "pagina".
 
-series: []
+series:
+- id: act_pib_real
+  nombre: PIB real, serie desestacionalizada
+  catalogo_fila: 2
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-trimestrales/pib-informacion-tecnica
+    patron_enlace: anex-ProduccionConstantes-.*\.xlsx
+    hoja: Cuadro 4
+    formato: ancho_trimestral
+  frecuencia: trimestral
+  unidad: miles de millones de pesos encadenados (2015)
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - percentil_historico
+  alertas:
+    minimo: 0
+  quiebres: []
+- id: act_pib_ramas
+  nombre: PIB por ramas de actividad (12 agrupaciones), desestacionalizado
+  catalogo_fila: 3
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-trimestrales/pib-informacion-tecnica
+    patron_enlace: anex-ProduccionConstantes-.*\.xlsx
+    hoja: Cuadro 4
+    formato: ancho_trimestral
+  frecuencia: trimestral
+  unidad: miles de millones de pesos encadenados (2015)
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  alertas:
+    minimo: 0
+  quiebres: []
+  desglose: una serie por agrupación CIIU; los IDs hijos se fijan en la Fase 2 leyendo la hoja
+- id: act_pib_gasto
+  nombre: PIB por componentes del gasto, desestacionalizado
+  catalogo_fila: 4
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-trimestrales/pib-informacion-tecnica
+    patron_enlace: anex-GastoConstantes-.*\.xlsx
+    hoja: Cuadro 2
+    formato: ancho_trimestral
+  frecuencia: trimestral
+  unidad: miles de millones de pesos encadenados (2015)
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  alertas: {}
+  quiebres: []
+  desglose: consumo de hogares, gasto del gobierno, FBKF, exportaciones, importaciones
+- id: act_ise
+  nombre: Indicador de Seguimiento a la Economía, desestacionalizado
+  catalogo_fila: 6
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/indicador-de-seguimiento-a-la-economia-ise
+    patron_enlace: anex-ISE-9actividades-.*\.xlsx
+    hoja: Cuadro 2
+    formato: ancho_mensual
+  frecuencia: mensual
+  unidad: índice (2015=100)
+  territorio: '00'
+  transformaciones: &id001
+  - var_anual
+  - var_mensual
+  - percentil_historico
+  alertas:
+    minimo: 20
+    maximo: 300
+  quiebres: []
+- id: act_pib_dep
+  nombre: PIB departamental en volumen
+  catalogo_fila: 7
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-departamentales
+    patron_enlace: anex-PIBDep-departamento-.*\.xlsx
+    hoja: Cuadro 2
+  frecuencia: anual
+  unidad: miles de millones de pesos encadenados (2015)
+  territorio: departamental
+  transformaciones:
+  - var_anual
+  alertas:
+    minimo: 0
+  quiebres: []
+  notas: el último año es provisional (pr)
+- id: sec_ipi
+  nombre: Índice de Producción Industrial, total
+  catalogo_fila: 12
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/indice-de-produccion-industrial-ipi
+    patron_enlace: anex-IPI-.*\.xlsx
+    hoja: 3. Indices total por clase
+    formato: largo
+    codigo: T_IPI
+  frecuencia: mensual
+  unidad: índice (2018=100)
+  territorio: '00'
+  transformaciones: *id001
+  alertas:
+    minimo: 20
+    maximo: 300
+  quiebres: []
+- id: sec_emmet_produccion
+  nombre: 'EMMET: índice de producción real por departamento'
+  catalogo_fila: 13
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-manufacturera-con-enfoque-territorial-emmet
+    patron_enlace: anex-EMMET-EnfoqueTerritorial-.*\.xlsx
+    hoja: 13. Índices Departamentos
+  frecuencia: mensual
+  unidad: índice
+  territorio: departamental
+  transformaciones:
+  - var_anual
+  alertas: {}
+  quiebres: []
+- id: sec_emc_ventas
+  nombre: 'EMC: índice de ventas reales del comercio minorista por departamento'
+  catalogo_fila: 14
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-interno/encuesta-mensual-de-comercio-emc
+    patron_enlace: anex-EMC-ComercioalpormenorDep-.*\.xlsx
+    hoja: '3.2'
+  frecuencia: mensual
+  unidad: índice
+  territorio: departamental
+  transformaciones:
+  - var_anual
+  alertas: {}
+  quiebres: []
+- id: sec_licencias_area
+  nombre: Área aprobada en licencias de construcción
+  catalogo_fila: 17
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/construccion/licencias-de-construccion
+    patron_enlace: anex-ELIC-SerieCoberGeo-.*\.xlsx
+    hoja: 1. Área aprobada
+    columna_cobertura: null
+  frecuencia: mensual
+  unidad: metros cuadrados
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  alertas: {}
+  quiebres:
+  - tipo: cobertura
+    nota: 'columnas de 77, 88 y 302 municipios y Nacional; no se empalma: falta elegir la columna (decisión
+      del usuario)'
+- id: sec_petroleo
+  nombre: Producción fiscalizada de petróleo
+  catalogo_fila: 22
+  estado: verificado
+  extractor: anh_excel
+  parametros:
+    pagina: https://www.anh.gov.co/es/operaciones-y-regal%C3%ADas/sistemas-integrados-operaciones/estad%C3%ADsticas-de-producci%C3%B3n/
+    texto_enlace: Producción Fiscalizada de Crudo {anio}
+    hoja: Campos bpdc
+  frecuencia: mensual
+  unidad: barriles por día calendario
+  territorio: departamental
+  transformaciones:
+  - var_anual
+  alertas:
+    minimo: 0
+  quiebres: []
+  notas: 'viene por campo y con nombres de departamento: se suma y se mapea a DIVIPOLA'
+- id: pre_ipc_total
+  nombre: IPC total
+  catalogo_fila: 30
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc
+    patron_enlace: anex-IPC-Indices-.*\.xlsx
+    hoja: IndicesIPC
+    formato: meses_por_anios
+  frecuencia: mensual
+  unidad: índice (dic 2018=100)
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - var_mensual
+  - percentil_historico
+  alertas:
+    minimo: 10
+    maximo: 400
+  quiebres: []
+- id: pre_ipc_sin_alimentos
+  nombre: IPC sin alimentos
+  catalogo_fila: 31
+  estado: pendiente
+  extractor: banrep_suameca
+  parametros: {}
+  frecuencia: mensual
+  unidad: índice
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: falta ubicar el idSerie en el portal de BanRep
+- id: pre_ipc_sar
+  nombre: IPC sin alimentos ni regulados (inflación básica)
+  catalogo_fila: 32
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc
+    patron_enlace: anex-IPC-sinAlimentosRegulados-.*\.xlsx
+    hoja: '2'
+    formato: largo
+  frecuencia: mensual
+  unidad: índice (dic 2018=100)
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - var_mensual
+  alertas: {}
+  quiebres: []
+  notas: 'fuente DANE, solo desde 2019-01. El catálogo dice BanRep: decisión del usuario'
+- id: pre_ipc_divisiones
+  nombre: IPC por divisiones de gasto
+  catalogo_fila: 33
+  estado: pendiente
+  extractor: dane_excel
+  parametros: {}
+  frecuencia: mensual
+  unidad: índice
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: no está en los anexos mensuales; revisar 'IPC grupos de gasto'
+- id: pre_expectativas_inflacion
+  nombre: Expectativas de inflación de analistas (12 y 24 meses)
+  catalogo_fila: 39
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/pre_expectativas_inflacion.csv
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  desglose: 12 meses y 24 meses (mediana)
+- id: lab_desempleo
+  nombre: Tasa de desempleo nacional
+  catalogo_fila: 45
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo
+    patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
+    hoja: Total nacional
+    formato: ancho_mensual
+    fila: null
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: &id002
+  - percentil_historico
+  - z
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: lab_desempleo_desest
+  nombre: Tasa de desempleo nacional, desestacionalizada
+  catalogo_fila: 45
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo
+    patron_enlace: anex-GEIH-Desestacionalizado-.*\.xlsx
+    hoja: Total nacional
+    formato: ancho_mensual
+    fila: null
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: *id002
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: lab_ocupacion
+  nombre: Tasa de ocupación nacional
+  catalogo_fila: 46
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo
+    patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
+    hoja: Total nacional
+    formato: ancho_mensual
+    fila: null
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: *id002
+  alertas:
+    minimo: 30
+    maximo: 80
+  quiebres: []
+- id: lab_tgp
+  nombre: Tasa global de participación nacional
+  catalogo_fila: 46
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo
+    patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
+    hoja: Total nacional
+    formato: ancho_mensual
+    fila: null
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: *id002
+  alertas:
+    minimo: 40
+    maximo: 85
+  quiebres: []
+- id: lab_informalidad
+  nombre: Proporción de informalidad (13 y 23 ciudades)
+  catalogo_fila: 48
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/salud/informalidad-y-seguridad-social
+    patron_enlace: anex-GEIHEISS-.*\.xlsx
+    hoja: Prop informalidad
+  frecuencia: mensual
+  unidad: porcentaje de ocupados
+  territorio: '00'
+  transformaciones: *id002
+  alertas:
+    minimo: 20
+    maximo: 80
+  quiebres: []
+  notas: trimestre móvil; el nombre del archivo cambia con cada trimestre
+- id: lab_desempleo_dep
+  nombre: Tasa de desempleo por departamento
+  catalogo_fila: 49
+  estado: pendiente
+  extractor: dane_excel
+  parametros: {}
+  frecuencia: anual
+  unidad: porcentaje
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: falta ubicar el anexo departamental
+- id: lab_informalidad_dep
+  nombre: Informalidad por departamento
+  catalogo_fila: 49
+  estado: pendiente
+  extractor: dane_excel
+  parametros: {}
+  frecuencia: anual
+  unidad: porcentaje de ocupados
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: falta ubicar el anexo departamental
+- id: ext_exportaciones
+  nombre: Exportaciones totales FOB
+  catalogo_fila: 55
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/balanza-comercial
+    patron_enlace: anex-BCOM-Mensual-.*\.xlsx
+    hoja: Balanza mensual
+    formato: largo
+    columna: Exportaciones
+  frecuencia: mensual
+  unidad: millones de USD
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  alertas:
+    minimo: 0
+  quiebres: []
+- id: ext_exportaciones_tradicionales
+  nombre: Exportaciones tradicionales y no tradicionales
+  catalogo_fila: 56
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/exportaciones
+    patron_enlace: anex-EXPORTACIONES-SerieCafeCarbonPetroleoNotradicionales-.*\.xlsx
+    hoja: Tra y Notra
+    formato: largo
+  frecuencia: mensual
+  unidad: miles de USD FOB
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  alertas: {}
+  quiebres: []
+  desglose: tradicionales (café, carbón, petróleo, ferroníquel) y no tradicionales
+- id: ext_importaciones_cuode
+  nombre: Importaciones CIF por uso económico (CUODE)
+  catalogo_fila: 58
+  estado: pendiente
+  extractor: dane_excel
+  parametros: {}
+  frecuencia: mensual
+  unidad: miles de USD CIF
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: 'los anexos solo traen el mes y el acumulado del año, no la serie: decisión del usuario'
+- id: ext_balanza_comercial
+  nombre: Balanza comercial
+  catalogo_fila: 59
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/balanza-comercial
+    patron_enlace: anex-BCOM-Mensual-.*\.xlsx
+    hoja: Balanza mensual
+    formato: largo
+    columna: Balanza comercial
+  frecuencia: mensual
+  unidad: millones de USD
+  territorio: '00'
+  transformaciones:
+  - acumulado_12
+  alertas: {}
+  quiebres: []
+- id: ext_cuenta_corriente
+  nombre: Cuenta corriente de la balanza de pagos
+  catalogo_fila: 60
+  estado: verificado
+  extractor: banrep_suameca
+  parametros:
+    url: https://suameca.banrep.gov.co/estadisticas-economicas-back/rest/estadisticaEconomicaRestService/consultaInformacionSerieXTipoDato
+    id_serie: 15136
+  frecuencia: trimestral
+  unidad: millones de USD
+  territorio: '00'
+  transformaciones:
+  - acumulado_12
+  alertas: {}
+  quiebres: []
+  notas: 'servicio interno del portal de BanRep, no documentado: decisión del usuario'
+- id: ext_ied
+  nombre: Inversión extranjera directa
+  catalogo_fila: 61
+  estado: pendiente
+  extractor: banrep_suameca
+  parametros: {}
+  frecuencia: trimestral
+  unidad: millones de USD
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: falta ubicar el idSerie
+- id: fis_recaudo_bruto
+  nombre: Recaudo tributario bruto
+  catalogo_fila: 68
+  estado: verificado
+  extractor: dian_excel
+  parametros:
+    pagina: https://www.dian.gov.co/dian/cifras/Paginas/EstadisticasRecaudo.aspx
+    texto_enlace: Estadísticas de Recaudo mensual por tipo de Impuesto
+    formato: zip_con_excel
+  frecuencia: mensual
+  unidad: millones de pesos
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - real
+  - acumulado_12
+  alertas:
+    minimo: 0
+  quiebres: []
+  notas: el nombre de la hoja cambia con el mes de corte
+- id: fis_balance_gnc
+  nombre: Balance fiscal del GNC (total y primario)
+  catalogo_fila: 69
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/fis_balance_gnc.csv
+  frecuencia: anual
+  unidad: porcentaje del PIB
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+- id: fis_deuda_gnc
+  nombre: Deuda bruta y neta del GNC
+  catalogo_fila: 72
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/fis_deuda_gnc.csv
+  frecuencia: trimestral
+  unidad: porcentaje del PIB
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: MinHacienda publica trimestral (no mensual) y su sitio bloquea navegación automática
+- id: fis_calificacion
+  nombre: Calificación soberana
+  catalogo_fila: 76
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/fis_calificacion.csv
+  frecuencia: eventual
+  unidad: escala numérica de notches
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: la calificación es texto; la plantilla la guarda junto a un valor numérico propuesto
+- id: fin_cartera_bruta
+  nombre: Cartera bruta total
+  catalogo_fila: 81
+  estado: pendiente
+  extractor: sfc
+  parametros: {}
+  frecuencia: mensual
+  unidad: billones de pesos
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: la página de la SFC no expone archivos descargables
+- id: fin_cartera_modalidad
+  nombre: Cartera por modalidad
+  catalogo_fila: 82
+  estado: pendiente
+  extractor: sfc
+  parametros: {}
+  frecuencia: mensual
+  unidad: billones de pesos
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+- id: fin_calidad_cartera
+  nombre: Indicador de calidad de cartera
+  catalogo_fila: 83
+  estado: pendiente
+  extractor: sfc
+  parametros: {}
+  frecuencia: mensual
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+- id: fin_tasas_colocacion
+  nombre: Tasas de interés de colocación por modalidad
+  catalogo_fila: 85
+  estado: pendiente
+  extractor: banrep_suameca
+  parametros: {}
+  frecuencia: semanal
+  unidad: porcentaje efectivo anual
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: falta ubicar el idSerie
+- id: mer_trm
+  nombre: Tasa Representativa del Mercado
+  catalogo_fila: 92
+  estado: verificado
+  extractor: banrep_sdmx
+  parametros:
+    url: https://totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TRM,1.0/
+    frecuencia_sdmx: D
+  frecuencia: diaria
+  unidad: pesos por dólar
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - percentil_historico
+  alertas:
+    minimo: 500
+    maximo: 10000
+  quiebres: []
+  notas: incluye fines de semana con el valor vigente
+- id: mer_tpm
+  nombre: Tasa de política monetaria
+  catalogo_fila: 93
+  estado: verificado
+  extractor: banrep_sdmx
+  parametros:
+    url: https://totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TPM,1.0/
+    frecuencia_sdmx: D
+    medida: IRCBRM01
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones:
+  - percentil_historico
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: mer_tes_1a
+  nombre: Tasa cero cupón TES en pesos a 1 años
+  catalogo_fila: 95
+  estado: verificado
+  extractor: banrep_sdmx
+  parametros:
+    url: https://totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TES,1.0/
+    frecuencia_sdmx: D
+    medida: TES_1Y_COP
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones:
+  - percentil_historico
+  - z
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: mer_tes_5a
+  nombre: Tasa cero cupón TES en pesos a 5 años
+  catalogo_fila: 95
+  estado: verificado
+  extractor: banrep_sdmx
+  parametros:
+    url: https://totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TES,1.0/
+    frecuencia_sdmx: D
+    medida: TES_5Y_COP
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones:
+  - percentil_historico
+  - z
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: mer_tes_10a
+  nombre: Tasa cero cupón TES en pesos a 10 años
+  catalogo_fila: 95
+  estado: verificado
+  extractor: banrep_sdmx
+  parametros:
+    url: https://totoro.banrep.gov.co/sdmx/rest/data/BANREP.CIE,DF_TES,1.0/
+    frecuencia_sdmx: D
+    medida: TES_10Y_COP
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones:
+  - percentil_historico
+  - z
+  alertas:
+    minimo: 0
+    maximo: 40
+  quiebres: []
+- id: exp_icc
+  nombre: Índice de Confianza del Consumidor
+  catalogo_fila: 99
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/exp_icc.csv
+  frecuencia: mensual
+  unidad: balance
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+- id: exp_ici
+  nombre: Índice de Confianza Industrial
+  catalogo_fila: 100
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/exp_ici.csv
+  frecuencia: mensual
+  unidad: balance
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+- id: exp_analistas
+  nombre: 'Expectativas de analistas: crecimiento, TPM y TRM'
+  catalogo_fila: 103
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/exp_analistas.csv
+  frecuencia: mensual
+  unidad: varias
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  desglose: crecimiento del PIB, tasa de política y TRM (medianas)
+- id: int_brent
+  nombre: Precio del petróleo Brent
+  catalogo_fila: 106
+  estado: verificado
+  extractor: fred
+  parametros:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv
+    codigo_serie: DCOILBRENTEU
+  frecuencia: diaria
+  unidad: USD por barril
+  territorio: '00'
+  transformaciones:
+  - var_anual
+  - percentil_historico
+  alertas:
+    minimo: 0
+    maximo: 300
+  quiebres: []
+  notas: 'FRED bloquea (403) consultas muy seguidas: pausar entre peticiones'
+- id: int_fed_techo
+  nombre: Tasa de fondos federales, techo del rango objetivo
+  catalogo_fila: 109
+  estado: verificado
+  extractor: fred
+  parametros:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv
+    codigo_serie: DFEDTARU
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: []
+  alertas:
+    minimo: 0
+    maximo: 25
+  quiebres: []
+- id: int_fed_piso
+  nombre: Tasa de fondos federales, piso del rango objetivo
+  catalogo_fila: 109
+  estado: verificado
+  extractor: fred
+  parametros:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv
+    codigo_serie: DFEDTARL
+  frecuencia: diaria
+  unidad: porcentaje
+  territorio: '00'
+  transformaciones: []
+  alertas:
+    minimo: 0
+    maximo: 25
+  quiebres: []
+- id: soc_pobreza_monetaria
+  nombre: Incidencia de pobreza monetaria
+  catalogo_fila: 114
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
+    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
+    hoja: Pobreza Monetaria Act.Met.
+  frecuencia: anual
+  unidad: porcentaje de personas
+  territorio: 00 y departamental
+  transformaciones:
+  - percentil_historico
+  alertas:
+    minimo: 0
+    maximo: 100
+  quiebres: []
+  notas: departamental solo 2021–2025 y 23 departamentos + Bogotá
+- id: soc_pobreza_extrema
+  nombre: Incidencia de pobreza monetaria extrema
+  catalogo_fila: 115
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
+    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
+    hoja: null
+    nota_hoja: hoja de pobreza extrema; nombre exacto se fija en la Fase 2
+  frecuencia: anual
+  unidad: porcentaje de personas
+  territorio: 00 y departamental
+  transformaciones: []
+  alertas:
+    minimo: 0
+    maximo: 100
+  quiebres: []
+- id: soc_ipm
+  nombre: Índice de Pobreza Multidimensional
+  catalogo_fila: 116
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-multidimensional
+    patron_enlace: anex-PMultidimensional-Departamental-.*\.xlsx
+    hoja: IPM_Departamentos
+  frecuencia: anual
+  unidad: porcentaje de personas
+  territorio: departamental
+  transformaciones: []
+  alertas:
+    minimo: 0
+    maximo: 100
+  quiebres: []
+- id: soc_gini
+  nombre: Coeficiente de Gini
+  catalogo_fila: 117
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/pobreza-y-condiciones-de-vida/pobreza-monetaria
+    patron_enlace: anex-PM(-TotalNacional|Departamental)-.*\.xlsx
+    hoja: null
+    nota_hoja: hoja Gini; nombre exacto se fija en la Fase 2
+  frecuencia: anual
+  unidad: índice 0–1
+  territorio: 00 y departamental
+  transformaciones: []
+  alertas:
+    minimo: 0
+    maximo: 1
+  quiebres: []
+- id: soc_poblacion
+  nombre: Proyecciones de población
+  catalogo_fila: 134
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    url: https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Departamental/PPED-AreaSexoEdadDep-2018-2050_VP.xlsx
+    hoja: PobDepartamentalxÁreaSexoEdad
+    formato: largo
+    filtro_area: Total
+  frecuencia: anual
+  unidad: personas
+  territorio: departamental
+  transformaciones: []
+  alertas:
+    minimo: 0
+  quiebres: []
+  notas: denominador de tasa_100k
+- id: seg_homicidio
+  nombre: Homicidio intencional
+  catalogo_fila: 139
+  estado: verificado
+  extractor: policia_excel
+  parametros:
+    pagina: https://www.policia.gov.co/estadistica-delictiva
+    patron_enlace: C\.S_DELICTIVO_MENSUAL_ANUAL_.*\.xlsx
+    hoja: Cuadro 2
+  frecuencia: mensual
+  unidad: casos
+  territorio: departamental y municipal
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  - tasa_100k
+  alertas:
+    minimo: 0
+  quiebres:
+  - fecha: '2025-01-01'
+    tipo: clasificación
+    nota: la Policía adoptó la ICCS del DANE; revisar comparabilidad antes de 2025
+  notas: el archivo mensual solo cubre 2020 en adelante
+- id: seg_extorsion
+  nombre: Extorsión
+  catalogo_fila: 145
+  estado: verificado
+  extractor: policia_excel
+  parametros:
+    pagina: https://www.policia.gov.co/estadistica-delictiva
+    patron_enlace: C\.S_DELICTIVO_MENSUAL_ANUAL_.*\.xlsx
+    hoja: Cuadro 8
+  frecuencia: mensual
+  unidad: casos
+  territorio: departamental y municipal
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  - tasa_100k
+  alertas:
+    minimo: 0
+  quiebres:
+  - fecha: '2025-01-01'
+    tipo: clasificación
+    nota: la Policía adoptó la ICCS del DANE; revisar comparabilidad antes de 2025
+  notas: el archivo mensual solo cubre 2020 en adelante
+- id: seg_secuestro
+  nombre: Secuestro (retención ilegal)
+  catalogo_fila: 146
+  estado: verificado
+  extractor: policia_excel
+  parametros:
+    pagina: https://www.policia.gov.co/estadistica-delictiva
+    patron_enlace: C\.S_DELICTIVO_MENSUAL_ANUAL_.*\.xlsx
+    hoja: Cuadro 11
+  frecuencia: mensual
+  unidad: casos
+  territorio: departamental y municipal
+  transformaciones:
+  - var_anual
+  - acumulado_12
+  - tasa_100k
+  alertas:
+    minimo: 0
+  quiebres:
+  - fecha: '2025-01-01'
+    tipo: clasificación
+    nota: la Policía adoptó la ICCS del DANE; revisar comparabilidad antes de 2025
+  notas: el archivo mensual solo cubre 2020 en adelante
+- id: seg_hurto_personas
+  nombre: Hurto a personas
+  catalogo_fila: 141
+  estado: pendiente
+  extractor: policia_excel
+  parametros: {}
+  frecuencia: mensual
+  unidad: casos
+  territorio: departamental y municipal
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: el cuadro mensual trae hurtos en todas sus modalidades, sin separar personas
+- id: seg_victimizacion
+  nombre: Victimización y percepción de inseguridad (ECSC)
+  catalogo_fila: 154
+  estado: verificado
+  extractor: dane_excel
+  parametros:
+    pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/seguridad-y-defensa/encuesta-de-convivencia-y-seguridad-ciudadana-ecsc
+    patron_enlace: anex-ECSC-\d{4}\.xlsx
+    hoja: Cuadro 1
+  frecuencia: anual
+  unidad: porcentaje de personas
+  territorio: '00'
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: 'un archivo por año: la serie se arma juntando anexos anuales'
+- id: con_masacres
+  nombre: Masacres
+  catalogo_fila: 158
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/con_masacres.csv
+  frecuencia: mensual
+  unidad: eventos
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: 'una sola fuente por serie: falta elegir Indepaz u ONU (decisión del usuario)'
+- id: con_lideres_sociales
+  nombre: Asesinatos de líderes sociales
+  catalogo_fila: 159
+  estado: manual
+  extractor: manual
+  parametros:
+    plantilla: data/manual/con_lideres_sociales.csv
+  frecuencia: mensual
+  unidad: casos
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: 'una sola fuente por serie: falta elegir Indepaz, Defensoría u ONU'
+- id: con_desplazamiento
+  nombre: Desplazamiento forzado
+  catalogo_fila: 161
+  estado: pendiente
+  extractor: ruv
+  parametros: {}
+  frecuencia: anual
+  unidad: personas
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: solo se encontraron boletines PDF; falta fuente estructurada
+- id: con_coca
+  nombre: Hectáreas de coca
+  catalogo_fila: 170
+  estado: pendiente
+  extractor: unodc
+  parametros: {}
+  frecuencia: anual
+  unidad: hectáreas
+  territorio: departamental
+  transformaciones: []
+  alertas: {}
+  quiebres: []
+  notas: solo se encontraron informes PDF; falta fuente estructurada
