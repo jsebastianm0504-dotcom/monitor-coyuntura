@@ -248,9 +248,10 @@ def test_dane_poblacion_departamental() -> None:
     assert valor(df, "2018-01-01", territorio="05") == 6407149
 
 
-def test_dane_lector_pendiente_avisa() -> None:
+def test_dane_lector_desconocido_avisa() -> None:
+    receta = {**RECETAS["act_ise"], "parametros": {"formato": "no_existe", "hoja": 0}}
     with pytest.raises(NotImplementedError):
-        dane.leer(b"", RECETAS["act_pib_dep"])
+        dane.leer(b"", receta)
 
 
 def test_dane_extraer_resuelve_enlace(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -292,3 +293,57 @@ def test_anh_total_general_y_departamentos() -> None:
     validar_contrato(df)
     assert valor(df, "2026-01-01") == pytest.approx(746443.66)
     assert "85" in set(df["territorio"])  # Casanare
+
+
+# --- DANE: lectores territoriales ---
+
+
+def test_dane_pib_departamental() -> None:
+    df = leer_dane("pib_departamental.xlsx", "act_pib_dep")
+    assert valor(df, "2005-01-01", territorio="91") == pytest.approx(413.00744619634486)  # Amazonas
+    assert "05" in set(df["territorio"])  # el bloque de Antioquia también se lee
+
+
+def test_dane_emmet_por_departamento() -> None:
+    df = leer_dane("emmet.xlsx", "sec_emmet_produccion")
+    assert valor(df, "2018-01-01", territorio="05") == pytest.approx(88.1894540638377)
+
+
+def test_dane_emc_por_departamento() -> None:
+    df = leer_dane("emc.xlsx", "sec_emc_ventas")
+    assert valor(df, "2019-01-01", territorio="05") == pytest.approx(90.94471487805578)
+    assert "11" in set(df["territorio"])  # "Bogotá" se mapea a 11
+
+
+def test_dane_pobreza_nacional_y_departamental() -> None:
+    nacional = leer_dane("pobreza_nacional.xlsx", "soc_pobreza_monetaria")
+    assert set(nacional["territorio"]) == {"00"}  # solo "Nacional" de la tabla de grandes dominios
+    assert valor(nacional, "2012-01-01") == 41
+    deptos = leer_dane("pobreza_departamental.xlsx", "soc_pobreza_monetaria")
+    assert valor(deptos, "2021-01-01", territorio="05") == 32.8
+    assert valor(deptos, "2021-01-01") == 39.7  # fila "Total Nacional"
+
+
+def test_dane_ipm_subcolumna_total() -> None:
+    df = leer_dane("ipm.xlsx", "soc_ipm")
+    assert valor(df, "2018-01-01", territorio="05") == 15.3
+    assert valor(df, "2019-01-01", territorio="05") == 15.7
+
+
+def test_dane_ecsc_victimizacion() -> None:
+    df = leer_dane("ecsc.xlsx", "seg_victimizacion")
+    assert len(df) == 1
+    assert valor(df, "2023-01-01") == 8.38
+
+
+def test_dane_extraer_varios_archivos_manda_el_primero(monkeypatch: pytest.MonkeyPatch) -> None:
+    archivos = {"nal": "pobreza_nacional.xlsx", "dep": "pobreza_departamental.xlsx"}
+    monkeypatch.setattr(
+        dane, "resolver_enlace", lambda pagina, patron: "nal" if "Total" in patron else "dep"
+    )
+    monkeypatch.setattr(dane, "descargar", lambda url: (FIX / "dane" / archivos[url]).read_bytes())
+    df = dane.extraer(RECETAS["soc_pobreza_monetaria"])
+    validar_contrato(df)
+    nacional = leer_dane("pobreza_nacional.xlsx", "soc_pobreza_monetaria")
+    assert valor(df, "2021-01-01") == valor(nacional, "2021-01-01")
+    assert valor(df, "2012-01-01") == 41  # solo existe en el archivo nacional
