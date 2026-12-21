@@ -180,12 +180,30 @@ def test_ranking_y_titulo_territorial():
 def test_grafica_lleva_titulo_fuente_y_unidad():
     m = meta(quiebres=[{"fecha": "2024-02-01", "tipo": "clasificación", "nota": "n"}])
     figura = graficos.linea(mensual([1, 2, 3]), m, "valor", pd.Timestamp("2026-12-21"))
-    assert "subió a 3 casos" in figura.layout.title.text
-    assert "Fuente: DANE" in figura.layout.title.subtitle.text
-    assert "21 de diciembre de 2026" in figura.layout.title.subtitle.text
-    assert figura.layout.yaxis.title.text == "casos"
+    textos = {a.name: a.text for a in figura.layout.annotations if a.name}
+    assert "subió a 3 casos" in textos["titulo"]
+    assert textos["subtitulo"] == "Casos"  # la unidad va en el subtítulo, no en el eje
+    assert "Fuente: DANE" in textos["fuente"]
+    assert "21 de diciembre de 2026" in textos["fuente"]
+    assert figura.layout.yaxis.side == "right"
     assert figura.data[0].line.color == logica.COLOR_BLOQUE["Precios"]
-    assert len(figura.layout.shapes) == 1  # el quiebre
+    assert len(figura.layout.shapes) == 5  # quiebre, línea guía superior, acento (2) y etiqueta
+    assert any(a.text.startswith("Quiebre") for a in figura.layout.annotations)
+
+
+def test_titulo_usa_toda_la_historia_aunque_se_vea_un_tramo():
+    serie = mensual([9, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5])
+    figura = graficos.linea(serie, meta(), "valor", None, desde=pd.Timestamp("2025-01-01"))
+    titulo = next(a.text for a in figura.layout.annotations if a.name == "titulo")
+    assert "el más alto desde ene 2024" in titulo
+    assert len(figura.data[0].x) == 4
+
+
+def test_marcas_de_fecha_en_espanol():
+    corto = graficos.ticks_de_fecha(pd.Timestamp("2025-11-01"), pd.Timestamp("2026-11-01"))
+    assert corto["ticktext"][:3] == ["nov<br>2025", "dic", "ene<br>2026"]
+    largo = graficos.ticks_de_fecha(pd.Timestamp("2000-01-01"), pd.Timestamp("2026-11-01"))
+    assert largo["tickformat"] == "%Y"
 
 
 def test_titulo_largo_se_parte():
@@ -238,3 +256,12 @@ def test_gobiernos_en_cada_modo(modo):
     app.run()
     app.radio[0].set_value(modo).run()
     assert not app.exception
+
+
+@pytest.mark.parametrize(
+    ("minimo", "maximo", "esperado"),
+    [(5.1, 6.6, (5.0, 7.0, 0.5)), (86.8, 130.2, (80.0, 140.0, 10.0)), (0.3, 9.7, (0.0, 10.0, 2.0)),
+     (-20.1, 25.0, (-30.0, 30.0, 10.0))],
+)  # fmt: skip
+def test_escala_bonita(minimo, maximo, esperado):
+    assert graficos.escala_bonita(minimo, maximo) == pytest.approx(esperado)

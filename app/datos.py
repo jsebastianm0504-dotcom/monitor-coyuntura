@@ -62,10 +62,9 @@ def estado_fuentes() -> pd.DataFrame:
 def nombres_departamentos() -> dict[str, str]:
     """Código DIVIPOLA → nombre; '00' es el total nacional."""
     tabla = pd.read_csv(DEPARTAMENTOS, dtype=str)
-    return {
-        "00": "Total nacional",
-        **dict(zip(tabla["codigo"], tabla["departamento"], strict=True)),
-    }
+    nombres = dict(zip(tabla["codigo"], tabla["departamento"], strict=True))
+    nombres["88"] = "San Andrés y Providencia"  # nombre corto para gráficas y tablas
+    return {"00": "Total nacional", **nombres}
 
 
 def fecha_corte() -> pd.Timestamp | None:

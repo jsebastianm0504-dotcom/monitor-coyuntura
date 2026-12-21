@@ -143,6 +143,11 @@ Cinco páginas, todas leen `data/processed/` con DuckDB:
   referencia (en delitos, la tasa por 100.000 habitantes de los últimos 12 meses).
 - **Estado de fuentes**: resultado de la última actualización por receta.
 
+Estilo de las gráficas (`app/graficos.py`), a la manera de la prensa económica: título en
+negrita con el hallazgo, subtítulo con la unidad, línea y etiqueta de acento rojas, solo líneas
+guía horizontales con los números a la derecha y sobre cada línea, escala con números
+redondos, fechas en español y la fuente abajo a la izquierda.
+
 Colores: uno fijo por bloque (`COLOR_BLOQUE` en `app/logica.py`), tomados de una paleta
 categórica validada para daltonismo; el tema es claro fijo (`.streamlit/config.toml`).
 

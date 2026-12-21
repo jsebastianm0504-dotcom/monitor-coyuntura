@@ -41,15 +41,15 @@ def main() -> None:
     ]
     medida = c4.selectbox("Medida", medidas, format_func=lambda m: logica.NOMBRES_MEDIDA[m])
     rango = c5.segmented_control("Periodo", list(RANGOS), default="10 años") or "Todo"
-    visible = serie
+    visible, desde = serie, None
     if RANGOS[rango] is not None and not serie.empty:
         desde = serie["fecha"].max() - pd.DateOffset(years=RANGOS[rango])
         visible = serie[serie["fecha"] >= desde]
     if visible.dropna(subset=[medida]).empty:
         st.info("No hay datos de esta medida en el periodo elegido.")
         return
-    figura = graficos.linea(visible, meta, medida, datos.fecha_corte())
-    st.plotly_chart(figura, config={"displaylogo": False, "locale": "es"})
+    figura = graficos.linea(serie, meta, medida, datos.fecha_corte(), desde)
+    st.plotly_chart(figura, theme=None, config=graficos.CONFIG)
     if meta.para_que:
         st.caption(f"Para qué sirve: {meta.para_que}")
     for quiebre in meta.quiebres:

@@ -52,7 +52,7 @@ def main() -> None:
     figura = graficos.barras_territoriales(
         ranking, nacional, meta, medida, fecha, datos.fecha_corte()
     )
-    st.plotly_chart(figura, config={"displaylogo": False, "locale": "es"})
+    st.plotly_chart(figura, theme=None, config=graficos.CONFIG)
     if medida == "tasa_100k":
         st.caption(
             "Tasa por 100.000 habitantes con las proyecciones de población del DANE; en delitos se "

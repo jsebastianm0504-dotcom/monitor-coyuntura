@@ -116,8 +116,15 @@ def test_titulo_ignora_periodos_incompletos():
 
 def test_etiquetas_finales_no_se_enciman():
     datos = pd.DataFrame({
-        "periodo": ["A", "A", "B", "B"], "meses": [0, 10, 0, 5], "y": [0.0, 10.0, 0.0, 10.1],
+        "periodo": ["A", "A", "B", "B"], "meses": [0, 10, 0, 9], "y": [0.0, 10.0, 0.0, 10.1],
     })  # fmt: skip
     etiquetas = graficos.etiquetas_finales(datos)
     ys = sorted(e["y"] for e in etiquetas)
     assert ys[1] - ys[0] >= 0.07 * 10.1 - 1e-9
+
+
+def test_sin_etiqueta_para_lineas_que_terminan_temprano():
+    datos = pd.DataFrame({
+        "periodo": ["A", "A", "B", "B"], "meses": [0, 48, 0, 3], "y": [0.0, 10.0, 0.0, 1.0],
+    })  # fmt: skip
+    assert [e["text"] for e in graficos.etiquetas_finales(datos)] == ["<b>A</b>"]

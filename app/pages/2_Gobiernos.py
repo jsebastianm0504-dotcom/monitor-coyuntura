@@ -106,12 +106,18 @@ def main() -> None:
         return
     texto_valor = texto_valor_para(meta, medida, estadistico)
     eje = graficos.eje_y(meta, medida)
+    porcentual = medida in {"var_anual", "var_mensual"} or logica.es_porcentaje(meta.unidad)
+    eje_cambio = "puntos porcentuales" if porcentual else eje[:1].lower() + eje[1:]
     if estadistico == "cambio":
-        eje = f"Cambio en el periodo ({eje})"
+        eje = f"Cambio en el periodo, {eje_cambio}"
+    elif estadistico == "promedio":
+        eje = f"Promedio del periodo. {eje}"
+    else:
+        eje = f"Último dato del periodo. {eje}"
     corte = datos.fecha_corte()
     titulo = f"{meta.nombre}: " + gob.titulo_periodos(tabla, estadistico, texto_valor)
     figura = graficos.barras_periodos(tabla, estadistico, titulo, eje, meta, corte, texto_valor)
-    st.plotly_chart(figura, config={"displaylogo": False, "locale": "es"})
+    st.plotly_chart(figura, theme=None, config=graficos.CONFIG)
 
     trayectorias_posibles = [p for p in periodos if p.presidente]
     if trayectorias_posibles and meta.frecuencia != "anual":
@@ -133,10 +139,15 @@ def main() -> None:
                 if cambio
                 else f"{meta.nombre} en cada mandato, alineado por meses desde la posesión"
             )
-            eje_lineas = f"Cambio ({eje})" if cambio else eje
+            eje_lineas = (
+                f"Cambio desde el primer dato del mandato, {eje_cambio}"
+                if cambio
+                else graficos.eje_y(meta, medida)
+            )
             st.plotly_chart(
                 graficos.lineas_trayectorias(lineas, titulo_lineas, eje_lineas, meta, corte),
-                config={"displaylogo": False, "locale": "es"},
+                theme=None,
+                config=graficos.CONFIG,
             )
 
     with st.expander("Ver la tabla"):
