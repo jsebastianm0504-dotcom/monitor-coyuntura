@@ -10,7 +10,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 |---|---|---|
 | 0 | Entorno: estructura, dependencias, pruebas | Hecha |
 | 1 | Diccionario de series y verificación de fuentes | Hecha (con pendientes) |
-| 2 | Extractores por fuente | Pendiente |
+| 2 | Extractores por fuente | En curso: BanRep, FRED, DANE, Policía, DIAN, ANH |
 | 3 | Transformaciones, validaciones y `estado_fuentes` | Pendiente |
 | 4 | Workflow diario de GitHub Actions | Pendiente |
 | 5 | App Streamlit | Pendiente |
@@ -60,7 +60,8 @@ data/processed/estado_fuentes.parquet
 app/Inicio.py, app/pages/        App de Streamlit
 tests/, tests/fixtures/          Pruebas y archivos de ejemplo
 docs/verificacion_fuentes.md     Evidencia de cada fuente consultada en vivo
-herramientas/                    Utilidades sueltas (p. ej. limpiar Excel con nombres rotos)
+herramientas/                    Utilidades sueltas (limpiar Excel con nombres rotos, recortar fixtures)
+catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las proyecciones del DANE)
 .github/workflows/actualizar.yml Ejecución diaria a las 11:00 UTC (6:00 a. m. en Colombia)
 ```
 

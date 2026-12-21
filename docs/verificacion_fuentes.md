@@ -91,3 +91,42 @@ Las rutas DANE son relativas a `https://www.dane.gov.co`.
 | IPC por divisiones | DANE | página "IPC grupos de gasto" | ? | **pendiente** |
 | Desplazamiento forzado | Unidad para las Víctimas | portal `datospaz.unidadvictimas.gov.co` (boletines PDF) | PDF | **pendiente**: falta una fuente estructurada |
 | Hectáreas de coca | UNODC-SIMCI / Observatorio de Drogas | informes PDF | PDF | **pendiente**: falta una fuente estructurada |
+
+## Fase 2: extractores probados con los archivos reales (2026-12-21)
+
+Lectores corridos sobre los archivos descargados en la Fase 1 (no sobre recortes). Todas las
+salidas cumplen el contrato 1 (`validar_contrato`).
+
+| Serie(s) | Filas | Periodo | Nota |
+|---|---|---|---|
+| act_pib_real | 87 | 2005T1–2026T3 | desestacionalizado |
+| act_pib_ramas_* (12 series) | 87 c/u | 2005T1–2026T3 | |
+| act_pib_gasto_* (5 series) | 87 c/u | 2005T1–2026T3 | |
+| act_ise | 262 | 2005-01–2026-10 | desestacionalizado |
+| sec_ipi | 154 | 2014-01–2026-10 | |
+| sec_licencias_area | 262 | 2005-01–2026-10 | 77 municipios |
+| pre_ipc_total | 287 | 2003-01–2026-11 | |
+| pre_ipc_sar | 95 | 2019-01–2026-11 | |
+| lab_desempleo, lab_ocupacion, lab_tgp, lab_desempleo_desest | 310 c/u | 2001-01–2026-10 | |
+| lab_informalidad | 68 | 2021-03–2026-10 | trimestre móvil, fechado en su último mes |
+| ext_exportaciones, ext_balanza_comercial | 237 c/u | 2007-01–2026-09 | |
+| ext_exportaciones_tradicionales_* (2 series) | 418 c/u | 1992-01–2026-10 | ver anomalía abajo |
+| ext_importaciones_cuode_* (4 series) | 28 c/u | 1999–2026 | 2026 es parcial (ene–sep) |
+| soc_poblacion | 1.122 | 2018–2050 | 33 departamentos + nacional |
+| fis_recaudo_bruto | 322 | 2000-01–2026-10 | |
+| sec_petroleo | 390 | 2025-01–2026-09 | probado con 2 de los 14 archivos anuales |
+| ext_cuenta_corriente | 107 | 2000T1–2026T3 | |
+| seg_homicidio, seg_extorsion, seg_secuestro | 93.316 c/u | 2020-01–2026-10 | 1.138 territorios (municipios, departamentos y nacional). Totales 2025 cuadran con el Cuadro 1 de la Policía (homicidio 14.037; extorsión 13.441) |
+
+**Lectores pendientes (Fase 2b):** act_pib_dep, sec_emmet_produccion, sec_emc_ventas,
+soc_pobreza_monetaria, soc_pobreza_extrema, soc_ipm, soc_gini, seg_victimizacion.
+
+**Anomalía en la fuente:** en el anexo de exportaciones tradicionales del DANE (oct-2026), la
+columna "Total Exportaciones Tradicionales" de 2026 es unas mil veces menor que la suma de sus
+componentes (p. ej., abril: 2.145,67 contra ~2 millones de miles de USD), y "no tradicionales"
+absorbe la diferencia. No se corrige: la validación de la Fase 3 debe marcarlo.
+
+**Hallazgos de formato:** la Policía trae columnas con ceros para los meses del año aún no
+publicados (se descartan los meses finales sin casos); la ANH incluye un "DEPARTAMENTO NN" sin
+código DIVIPOLA (cuenta solo en el total nacional); el IPI tiene un espacio al final del nombre
+de la hoja; la GEIH de informalidad usa rótulos como "Nov 21 - ene 22".

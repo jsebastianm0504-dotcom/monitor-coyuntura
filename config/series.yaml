@@ -23,6 +23,8 @@ series:
     patron_enlace: anex-ProduccionConstantes-.*\.xlsx
     hoja: Cuadro 4
     formato: ancho_trimestral
+    columna_etiqueta: 2
+    fila: Producto Interno Bruto
   frecuencia: trimestral
   unidad: miles de millones de pesos encadenados (2015)
   territorio: '00'
@@ -42,6 +44,20 @@ series:
     patron_enlace: anex-ProduccionConstantes-.*\.xlsx
     hoja: Cuadro 4
     formato: ancho_trimestral
+    columna_etiqueta: 1
+    filas:
+      a: A
+      b: B
+      c: C
+      d_e: D + E
+      f: F
+      g_h_i: G + H + I
+      j: J
+      k: K
+      l: L
+      m_n: M + N
+      o_p_q: O + P + Q
+      r_s_t: R + S + T
   frecuencia: trimestral
   unidad: miles de millones de pesos encadenados (2015)
   territorio: '00'
@@ -50,7 +66,7 @@ series:
   alertas:
     minimo: 0
   quiebres: []
-  desglose: una serie por agrupación CIIU; los IDs hijos se fijan en la Fase 2 leyendo la hoja
+  desglose: 'una serie por agrupación CIIU: act_pib_ramas_<sección>'
 - id: act_pib_gasto
   nombre: PIB por componentes del gasto, desestacionalizado
   catalogo_fila: 4
@@ -61,6 +77,13 @@ series:
     patron_enlace: anex-GastoConstantes-.*\.xlsx
     hoja: Cuadro 2
     formato: ancho_trimestral
+    columna_etiqueta: 0
+    filas:
+      consumo_hogares: P.311
+      consumo_gobierno: P.312
+      fbkf: P.51
+      exportaciones: P.6
+      importaciones: P.7
   frecuencia: trimestral
   unidad: miles de millones de pesos encadenados (2015)
   territorio: '00'
@@ -68,7 +91,7 @@ series:
   - var_anual
   alertas: {}
   quiebres: []
-  desglose: consumo de hogares, gasto del gobierno, FBKF, exportaciones, importaciones
+  desglose: 'act_pib_gasto_<componente>: consumo de hogares, gobierno, FBKF, X, M'
 - id: act_ise
   nombre: Indicador de Seguimiento a la Economía, desestacionalizado
   catalogo_fila: 6
@@ -79,6 +102,7 @@ series:
     patron_enlace: anex-ISE-9actividades-.*\.xlsx
     hoja: Cuadro 2
     formato: ancho_mensual
+    fila: Indicador de Seguimiento a la Economía
   frecuencia: mensual
   unidad: índice (2015=100)
   territorio: '00'
@@ -107,7 +131,8 @@ series:
   alertas:
     minimo: 0
   quiebres: []
-  notas: el último año es provisional (pr)
+  notas: el último año es provisional (pr). fuente verificada; el lector del anexo está pendiente (Fase
+    2b)
 - id: sec_ipi
   nombre: Índice de Producción Industrial, total
   catalogo_fila: 12
@@ -117,7 +142,7 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/indice-de-produccion-industrial-ipi
     patron_enlace: anex-IPI-.*\.xlsx
     hoja: 3. Indices total por clase
-    formato: largo
+    formato: largo_ipi
     codigo: T_IPI
   frecuencia: mensual
   unidad: índice (2018=100)
@@ -143,6 +168,7 @@ series:
   - var_anual
   alertas: {}
   quiebres: []
+  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: sec_emc_ventas
   nombre: 'EMC: índice de ventas reales del comercio minorista por departamento'
   catalogo_fila: 14
@@ -159,6 +185,7 @@ series:
   - var_anual
   alertas: {}
   quiebres: []
+  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: sec_licencias_area
   nombre: Área aprobada en licencias de construcción
   catalogo_fila: 17
@@ -168,7 +195,7 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/construccion/licencias-de-construccion
     patron_enlace: anex-ELIC-SerieCoberGeo-.*\.xlsx
     hoja: 1. Área aprobada
-    columna_total: Total
+    formato: licencias
     columna_cobertura: 77 municipios
   frecuencia: mensual
   unidad: metros cuadrados
@@ -242,7 +269,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc
     patron_enlace: anex-IPC-sinAlimentosRegulados-.*\.xlsx
     hoja: '2'
-    formato: largo
+    formato: anio_mes
+    columna: Número Índice
   frecuencia: mensual
   unidad: índice (dic 2018=100)
   territorio: '00'
@@ -289,7 +317,7 @@ series:
     patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
     hoja: Total nacional
     formato: ancho_mensual
-    fila: null
+    fila: Tasa de Desocupación
   frecuencia: mensual
   unidad: porcentaje
   territorio: '00'
@@ -310,7 +338,7 @@ series:
     patron_enlace: anex-GEIH-Desestacionalizado-.*\.xlsx
     hoja: Total nacional
     formato: ancho_mensual
-    fila: null
+    fila: Tasa de Desocupación
   frecuencia: mensual
   unidad: porcentaje
   territorio: '00'
@@ -329,7 +357,7 @@ series:
     patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
     hoja: Total nacional
     formato: ancho_mensual
-    fila: null
+    fila: Tasa de Ocupación
   frecuencia: mensual
   unidad: porcentaje
   territorio: '00'
@@ -348,7 +376,7 @@ series:
     patron_enlace: anex-GEIH-[a-z]{3}\d{4}\.xlsx
     hoja: Total nacional
     formato: ancho_mensual
-    fila: null
+    fila: Tasa Global de Parti
   frecuencia: mensual
   unidad: porcentaje
   territorio: '00'
@@ -358,7 +386,7 @@ series:
     maximo: 85
   quiebres: []
 - id: lab_informalidad
-  nombre: Proporción de informalidad (13 y 23 ciudades)
+  nombre: Proporción de informalidad, total nacional
   catalogo_fila: 48
   estado: verificado
   extractor: dane_excel
@@ -366,6 +394,8 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/salud/informalidad-y-seguridad-social
     patron_enlace: anex-GEIHEISS-.*\.xlsx
     hoja: Prop informalidad
+    formato: ancho_mensual
+    fila: Total nacional
   frecuencia: mensual
   unidad: porcentaje de ocupados
   territorio: '00'
@@ -410,8 +440,11 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/balanza-comercial
     patron_enlace: anex-BCOM-Mensual-.*\.xlsx
     hoja: Balanza mensual
-    formato: largo
-    columna: Exportaciones
+    formato: largo_fecha
+    encabezado: Mes
+    columnas:
+      ? ''
+      : Exportaciones
   frecuencia: mensual
   unidad: millones de USD
   territorio: '00'
@@ -430,7 +463,11 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/exportaciones
     patron_enlace: anex-EXPORTACIONES-SerieCafeCarbonPetroleoNotradicionales-.*\.xlsx
     hoja: Tra y Notra
-    formato: largo
+    formato: largo_fecha
+    encabezado: MES
+    columnas:
+      tradicionales: Total Exportaciones Tr
+      no_tradicionales: Exportaciones no tradi
   frecuencia: mensual
   unidad: miles de USD FOB
   territorio: '00'
@@ -450,6 +487,12 @@ series:
     patron_enlace: anex-IMP-ImpoClasiCUODE-.*\.xlsx
     hoja: CUODE
     formato: ancho_anual
+    encabezado: Sector
+    filas:
+      total: Total importaciones
+      consumo: Bienes de Consumo
+      intermedios: Materias primas y prod
+      capital: Bienes de Capital y Ma
   frecuencia: anual
   unidad: millones de USD CIF
   territorio: '00'
@@ -470,8 +513,11 @@ series:
     pagina: https://www.dane.gov.co/index.php/estadisticas-por-tema/comercio-internacional/balanza-comercial
     patron_enlace: anex-BCOM-Mensual-.*\.xlsx
     hoja: Balanza mensual
-    formato: largo
-    columna: Balanza comercial
+    formato: largo_fecha
+    encabezado: Mes
+    columnas:
+      ? ''
+      : Balanza comercial
   frecuencia: mensual
   unidad: millones de USD
   territorio: '00'
@@ -823,7 +869,8 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
-  notas: departamental solo 2021–2025 y 23 departamentos + Bogotá
+  notas: departamental solo 2021–2025 y 23 departamentos + Bogotá. fuente verificada; el lector del anexo
+    está pendiente (Fase 2b)
 - id: soc_pobreza_extrema
   nombre: Incidencia de pobreza monetaria extrema
   catalogo_fila: 115
@@ -842,6 +889,7 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
+  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: soc_ipm
   nombre: Índice de Pobreza Multidimensional
   catalogo_fila: 116
@@ -859,6 +907,7 @@ series:
     minimo: 0
     maximo: 100
   quiebres: []
+  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: soc_gini
   nombre: Coeficiente de Gini
   catalogo_fila: 117
@@ -877,6 +926,7 @@ series:
     minimo: 0
     maximo: 1
   quiebres: []
+  notas: fuente verificada; el lector del anexo está pendiente (Fase 2b)
 - id: soc_poblacion
   nombre: Proyecciones de población
   catalogo_fila: 134
@@ -885,7 +935,7 @@ series:
   parametros:
     url: https://www.dane.gov.co/files/censo2018/proyecciones-de-poblacion/Departamental/PPED-AreaSexoEdadDep-2018-2050_VP.xlsx
     hoja: PobDepartamentalxÁreaSexoEdad
-    formato: largo
+    formato: poblacion
     filtro_area: Total
   frecuencia: anual
   unidad: personas
@@ -992,7 +1042,8 @@ series:
   transformaciones: []
   alertas: {}
   quiebres: []
-  notas: 'un archivo por año: la serie se arma juntando anexos anuales'
+  notas: 'un archivo por año: la serie se arma juntando anexos anuales. fuente verificada; el lector del
+    anexo está pendiente (Fase 2b)'
 - id: con_masacres
   nombre: Masacres
   catalogo_fila: 158
