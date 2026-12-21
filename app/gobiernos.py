@@ -126,6 +126,39 @@ def periodos_primeros_meses(
     return periodos
 
 
+def dias_del_actual(gobiernos: pd.DataFrame, corte: pd.Timestamp) -> int:
+    """Días desde la posesión del gobierno en curso hasta la fecha de corte (incluida)."""
+    actual = gobiernos[gobiernos["fin"].isna()]
+    if actual.empty:
+        return 0
+    return max(1, (corte.normalize() - actual["inicio"].iloc[0]).days + 1)
+
+
+def periodos_mismos_dias(gobiernos: pd.DataFrame, dias: int) -> list[Periodo]:
+    """Los primeros `dias` días de cada mandato, contados desde el día de la posesión.
+
+    El gobierno en curso queda completo por construcción (su ventana termina en la fecha de
+    corte), así que ninguna barra se marca "en curso".
+    """
+    periodos = []
+    for g in gobiernos.itertuples():
+        fin = g.inicio + pd.Timedelta(days=dias)
+        if not pd.isna(g.fin):
+            fin = min(fin, g.fin)
+        periodos.append(
+            Periodo(
+                g.etiqueta,
+                g.inicio,
+                fin,
+                COLORES_PRESIDENTE.get(g.presidente, COLOR_PERSONALIZADO),
+                False,
+                g.presidente,
+                bool(g.segundo_mandato),
+            )  # fmt: skip
+        )
+    return periodos
+
+
 def periodos_personalizados(rangos: list[tuple[pd.Timestamp, pd.Timestamp]]) -> list[Periodo]:
     """Rangos elegidos por el usuario (fin incluido)."""
     periodos = []

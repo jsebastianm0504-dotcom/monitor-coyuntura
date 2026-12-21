@@ -248,7 +248,10 @@ def test_territorios_con_homicidios():
 
 
 @pytest.mark.skipif(not DATOS_REALES, reason="sin data/processed/series.parquet")
-@pytest.mark.parametrize("modo", ["Mismos primeros meses", "Periodos personalizados"])
+@pytest.mark.parametrize(
+    "modo",
+    ["Mismos días que el gobierno actual", "Mismos primeros meses", "Periodos personalizados"],
+)
 def test_gobiernos_en_cada_modo(modo):
     from streamlit.testing.v1 import AppTest
 
@@ -265,3 +268,15 @@ def test_gobiernos_en_cada_modo(modo):
 )  # fmt: skip
 def test_escala_bonita(minimo, maximo, esperado):
     assert graficos.escala_bonita(minimo, maximo) == pytest.approx(esperado)
+
+
+@pytest.mark.skipif(not DATOS_REALES, reason="sin data/processed/series.parquet")
+def test_boton_de_mismos_dias():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(RAIZ / "app" / "pages" / "2_Gobiernos.py"), default_timeout=120)
+    app.run()
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.radio[0].value == "Mismos días que el gobierno actual"
+    assert any("Ventana: los primeros" in c.value for c in app.caption)

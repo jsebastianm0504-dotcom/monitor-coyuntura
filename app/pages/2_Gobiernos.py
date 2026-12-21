@@ -15,7 +15,8 @@ import logica  # noqa: E402
 
 st.set_page_config(page_title="Gobiernos · Monitor de coyuntura", layout="wide")
 
-MODOS = ["Mandatos completos", "Mismos primeros meses", "Periodos personalizados"]
+MISMOS_DIAS = "Mismos días que el gobierno actual"
+MODOS = ["Mandatos completos", MISMOS_DIAS, "Mismos primeros meses", "Periodos personalizados"]
 MAXIMO_LINEAS = 4
 
 
@@ -33,9 +34,36 @@ def texto_valor_para(meta: logica.Serie, medida: str, estadistico: str):
     return lambda v: f"{'+' if signo and v > 0 else ''}{logica.numero(v, decimales)}"
 
 
-def elegir_periodos(serie, medida, meta, gobiernos, hoy) -> list[gob.Periodo]:
+def _usar_mismos_dias() -> None:
+    st.session_state["modo_comparacion"] = MISMOS_DIAS
+
+
+def elegir_periodos(serie, medida, meta, gobiernos, hoy, corte) -> list[gob.Periodo]:
     """Controles del modo de comparación; devuelve los periodos a comparar."""
-    modo = st.radio("Comparar", MODOS, horizontal=True)
+    hay_corte = corte is not None and not pd.isna(corte)
+    dias = gob.dias_del_actual(gobiernos, corte) if hay_corte else 0
+    actual = gobiernos[gobiernos["fin"].isna()]
+    if dias and not actual.empty:
+        st.button(
+            f"Comparar los primeros {logica.numero(dias, 0)} días de cada mandato "
+            f"(como el gobierno actual hasta la última descarga)",
+            icon=":material/compare_arrows:", on_click=_usar_mismos_dias, type="primary",
+        )  # fmt: skip
+    modo = st.radio("Comparar", MODOS, horizontal=True, key="modo_comparacion")
+    if modo == MISMOS_DIAS:
+        if not dias or actual.empty:
+            st.info("No hay un gobierno en curso o fecha de descarga para contar los días.")
+            return []
+        inicio = actual["inicio"].iloc[0]
+        st.caption(
+            f"Ventana: los primeros {logica.numero(dias, 0)} días de cada mandato, del día de la "
+            f"posesión en adelante. En el gobierno actual va del {logica.fecha_larga(inicio)} al "
+            f"{logica.fecha_larga(corte)} (última descarga de datos). Si la serie se publica con "
+            "rezago, el gobierno actual tendrá menos datos que los anteriores en la misma "
+            "ventana; la columna «Datos usados» de la tabla lo muestra. Para comparar solo "
+            "tramos con datos publicados, usa «Mismos primeros meses»."
+        )
+        return gob.periodos_mismos_dias(gobiernos, dias)
     if modo == "Mandatos completos":
         unir = st.checkbox("Unir los dos mandatos de los presidentes reelegidos (Uribe, Santos)")
         tabla = gob.unir_reelecciones(gobiernos) if unir else gobiernos
@@ -99,7 +127,7 @@ def main() -> None:
         return
     gobiernos = gob.cargar_gobiernos()
     hoy = pd.Timestamp.today().normalize()
-    periodos = elegir_periodos(serie, medida, meta, gobiernos, hoy)
+    periodos = elegir_periodos(serie, medida, meta, gobiernos, hoy, datos.fecha_corte())
     tabla = gob.resumen_periodos(serie, medida, periodos, meta.frecuencia)
     if tabla.empty:
         st.info("La serie no tiene datos en los periodos elegidos.")
@@ -111,10 +139,13 @@ def main() -> None:
     if estadistico == "cambio":
         eje = f"Cambio en el periodo, {eje_cambio}"
     elif estadistico == "promedio":
-        eje = f"Promedio del periodo. {eje}"
+        eje = f"Promedio del periodo, {eje[:1].lower() + eje[1:]}"
     else:
-        eje = f"Último dato del periodo. {eje}"
+        eje = f"Último dato del periodo, {eje[:1].lower() + eje[1:]}"
     corte = datos.fecha_corte()
+    if st.session_state.get("modo_comparacion") == MISMOS_DIAS and corte is not None:
+        dias = gob.dias_del_actual(gobiernos, corte)
+        eje += f". Primeros {logica.numero(dias, 0)} días de cada mandato"
     titulo = f"{meta.nombre}: " + gob.titulo_periodos(tabla, estadistico, texto_valor)
     figura = graficos.barras_periodos(tabla, estadistico, titulo, eje, meta, corte, texto_valor)
     st.plotly_chart(figura, theme=None, config=graficos.CONFIG)

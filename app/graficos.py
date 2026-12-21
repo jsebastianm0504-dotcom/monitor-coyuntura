@@ -351,7 +351,8 @@ def barras_periodos(
     )
     fig.update_xaxes(tickangle=0, automargin=True, showline=False, ticks="",
                      tickfont={"size": 12, "color": TINTA})  # fmt: skip
-    fig.update_yaxes(rangemode="tozero")
+    valores = pd.concat([tabla[estadistico].dropna(), pd.Series([0.0])])
+    _aplicar_escala(fig, valores)
     return fig
 
 

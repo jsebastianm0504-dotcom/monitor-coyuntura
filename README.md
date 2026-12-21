@@ -134,8 +134,9 @@ Cinco páginas, todas leen `data/processed/` con DuckDB:
 - **Series**: historia de cualquier serie, territorio y transformación, con el hallazgo como
   título, fuente y fecha de descarga visibles, quiebres marcados y tabla de datos.
 - **Gobiernos**: compara una serie entre mandatos presidenciales (promedio, cambio en el
-  periodo o último dato) en tres modos: mandatos completos (con opción de unir las
-  reelecciones), los mismos primeros N meses de cada mandato (para comparar con el gobierno en
+  periodo o último dato) en cuatro modos: mandatos completos (con opción de unir las
+  reelecciones), los mismos días que lleva el gobierno actual hasta la última descarga (con un
+  botón directo), los mismos primeros N meses de cada mandato (para comparar con el gobierno en
   curso) y periodos personalizados. Incluye la trayectoria de cada mandato alineada por meses
   desde la posesión. Los periodos en curso o con datos parciales van rayados y no cuentan para
   el título. Los mandatos están en `config/gobiernos.yaml`.

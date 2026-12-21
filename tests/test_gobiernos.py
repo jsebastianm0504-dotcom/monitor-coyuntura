@@ -128,3 +128,23 @@ def test_sin_etiqueta_para_lineas_que_terminan_temprano():
         "periodo": ["A", "A", "B", "B"], "meses": [0, 48, 0, 3], "y": [0.0, 10.0, 0.0, 1.0],
     })  # fmt: skip
     assert [e["text"] for e in graficos.etiquetas_finales(datos)] == ["<b>A</b>"]
+
+
+def test_mismos_dias_que_el_gobierno_actual():
+    gobiernos = gob.cargar_gobiernos()
+    corte = pd.Timestamp("2026-12-21 03:04")
+    dias = gob.dias_del_actual(gobiernos, corte)
+    assert dias == 137  # del 7 de agosto al 21 de diciembre, ambos incluidos
+    periodos = {p.etiqueta: p for p in gob.periodos_mismos_dias(gobiernos, dias)}
+    assert periodos["De la Espriella 2026-2030"].fin == pd.Timestamp("2026-12-22")
+    assert periodos["Petro 2022-2026"].fin == pd.Timestamp("2022-12-22")
+    assert not any(p.en_curso for p in periodos.values())
+    serie = mensual("2022-07-01", [0, 1, 2, 3, 4, 5, 6])  # jul a ene
+    petro = gob.datos_del_periodo(serie, "valor", periodos["Petro 2022-2026"], "mensual")
+    assert petro["valor"].tolist() == [1.0, 2.0, 3.0, 4.0, 5.0]  # ago a dic (mitad: 15 dic)
+
+
+def test_mismos_dias_no_pasan_del_fin_del_mandato():
+    gobiernos = gob.cargar_gobiernos()
+    periodos = gob.periodos_mismos_dias(gobiernos, 5000)
+    assert periodos[0].fin == pd.Timestamp("1994-08-07")
