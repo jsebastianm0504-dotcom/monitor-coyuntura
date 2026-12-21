@@ -8,6 +8,7 @@ import logica
 
 SERIES = logica.RAIZ / "data" / "processed" / "series.parquet"
 ESTADO = logica.RAIZ / "data" / "processed" / "estado_fuentes.parquet"
+ALERTAS = logica.RAIZ / "data" / "processed" / "alertas.parquet"
 DEPARTAMENTOS = logica.RAIZ / "catalogo" / "divipola_departamentos.csv"
 CACHE_SEG = 3600
 
@@ -56,6 +57,14 @@ def territorios(id_serie: str) -> pd.DataFrame:
 def estado_fuentes() -> pd.DataFrame:
     """Estado de cada receta."""
     return _consulta("SELECT * FROM read_parquet(?) ORDER BY receta", [str(ESTADO)])
+
+
+@st.cache_data(ttl=CACHE_SEG, show_spinner=False)
+def alertas() -> pd.DataFrame:
+    """Alertas activas (vacío si todavía no se han calculado)."""
+    if not ALERTAS.exists():
+        return pd.DataFrame(columns=["clave", "tipo", "severidad", "receta", "mensaje", "desde"])
+    return _consulta("SELECT * FROM read_parquet(?)", [str(ALERTAS)])
 
 
 @st.cache_data(ttl=CACHE_SEG, show_spinner=False)

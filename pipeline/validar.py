@@ -23,6 +23,10 @@ log = logging.getLogger(__name__)
 
 UMBRAL_SALTO = 4.0
 MINIMO_PARA_SALTOS = 24
+MINIMO_FILAS = 0.8  # una descarga con menos del 80 % de las filas guardadas se rechaza
+UMBRAL_REVISION = 0.02  # cambio relativo que cuenta como revisión de un dato ya publicado
+PROPORCION_CAMBIO_BASE = 0.5  # si cambia más de la mitad de la historia: posible cambio de base
+VALOR_MINIMO_REVISION = 50  # en conteos pequeños (2 → 3 casos) una revisión no es alarmante
 
 
 @dataclass
@@ -91,6 +95,54 @@ def revisar_fechas(
     return hallazgos
 
 
+def revisar_historia(
+    df: pd.DataFrame, receta: dict, anterior: pd.DataFrame | None
+) -> list[Hallazgo]:
+    """Compara la descarga con la serie guardada: filas perdidas, revisiones y cambios de base.
+
+    - perdio_filas (error): la descarga trae menos del 80 % de las filas guardadas.
+    - cambio_de_base (aviso): más de la mitad de los datos comunes cambió más de 2 %; suele ser
+      un cambio de año base, de unidades o un error de la fuente.
+    - revision (aviso): datos de hace más de un año (total nacional o departamentos, valores de
+      al menos 50) que cambiaron más de 2 %.
+    """
+    if anterior is None or anterior.empty:
+        return []
+    rid = receta["id"]
+    if len(df) < MINIMO_FILAS * len(anterior):
+        detalle = f"la descarga trae {len(df)} filas y había {len(anterior)} guardadas"
+        return [_error(rid, "perdio_filas", detalle)]
+    llaves = ["id", "territorio", "fecha"]
+    comunes = df[llaves + ["valor"]].merge(
+        anterior[llaves + ["valor"]], on=llaves, suffixes=("", "_antes")
+    )
+    comunes = comunes[comunes["valor_antes"].abs() > 1e-9]
+    if len(comunes) < 12:
+        return []
+    relativo = (comunes["valor"] - comunes["valor_antes"]).abs() / comunes["valor_antes"].abs()
+    cambiaron = relativo > UMBRAL_REVISION
+    if cambiaron.mean() > PROPORCION_CAMBIO_BASE:
+        return [_aviso(rid, "cambio_de_base",
+                       f"{cambiaron.mean():.0%} de los datos ya publicados cambió más de "
+                       f"{UMBRAL_REVISION:.0%}: posible cambio de año base, de unidades o error "
+                       "de la fuente")]  # fmt: skip
+    limite = df["fecha"].max() - pd.DateOffset(years=1)
+    viejas = (
+        cambiaron
+        & (comunes["fecha"] < limite)
+        & (comunes["territorio"].str.len() == 2)
+        & (comunes["valor_antes"].abs() >= VALOR_MINIMO_REVISION)
+    )
+    if not viejas.any():
+        return []
+    mayor = comunes[viejas].assign(r=relativo[viejas]).sort_values("r").iloc[-1]
+    return [_aviso(rid, "revision",
+                   f"{int(viejas.sum())} datos de hace más de un año cambiaron más de "
+                   f"{UMBRAL_REVISION:.0%} (el mayor: {mayor['id']}/{mayor['territorio']} "
+                   f"{mayor['fecha']:%Y-%m-%d}, de {mayor['valor_antes']:.6g} a "
+                   f"{mayor['valor']:.6g})")]  # fmt: skip
+
+
 def marcar_rango(df: pd.DataFrame, receta: dict) -> pd.Series:
     """True en las filas fuera de [minimo, maximo] de `alertas`."""
     alertas = receta.get("alertas") or {}
@@ -142,6 +194,7 @@ def validar(
     if any(h.severidad == "error" for h in hallazgos):
         return df, hallazgos
     hallazgos += revisar_fechas(df, receta, anterior)
+    hallazgos += revisar_historia(df, receta, anterior)
     salida = df.copy()
     fuera = marcar_rango(salida, receta)
     saltos = marcar_saltos(salida)

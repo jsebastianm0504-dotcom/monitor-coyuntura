@@ -4,6 +4,54 @@ Tablero web personal que descarga, valida y muestra indicadores económicos, soc
 seguridad de Colombia. Se actualiza solo cada día con GitHub Actions y se publica en
 Streamlit Community Cloud. Costo: cero pesos.
 
+## Guía de uso
+
+**Lo que pasa solo, todos los días.** A las 6:00 a. m. (hora de Colombia) GitHub Actions
+descarga todas las fuentes, valida, calcula las transformaciones, guarda los datos en el
+repositorio, actualiza las alertas y la app los toma sola. No hay que tener el computador
+prendido.
+
+**Consultar los datos (en la app).**
+
+| Para… | Página | Cómo |
+|---|---|---|
+| Ver cómo va todo de un vistazo | Inicio | Cada tarjeta: último dato, cambio en un año y tendencia. El signo ? explica para qué sirve el indicador. |
+| Estudiar una serie | Series | Elige bloque, serie, territorio, medida (nivel, variación anual, acumulado 12 meses, tasa por 100.000…) y periodo. «Ver los datos en tabla» abre los números. |
+| Comparar gobiernos | Gobiernos | Elige serie y estadístico; el botón azul compara los mismos días que lleva el gobierno actual. También: mandatos completos, primeros N meses o periodos propios. |
+| Comparar departamentos | Territorios | Elige serie, medida y periodo; la línea punteada es el total nacional. |
+| Saber si algo falló | Estado de fuentes | Alertas arriba (rojas: actuar; naranjas: revisar) y el resultado de cada fuente. |
+
+Toda gráfica se descarga como PNG con el ícono de cámara (arriba a la derecha al pasar el
+ratón).
+
+**Qué hacer con cada alerta.**
+
+| Alerta | Qué hacer |
+|---|---|
+| Fuente caída varios días / Fuente sin datos | Abrir el enlace de la fuente: si cambió la página o el formato, pedir el ajuste del extractor (copiar el error de la alerta). |
+| Serie desactualizada | Revisar si la fuente publicó; si publicó y no llegó, es un extractor por ajustar. |
+| Posible cambio de base o de unidades | Revisar la fuente antes de usar la serie: puede ser un año base nuevo o un error. |
+| Salto reciente / Fuera de rango | Mirar la serie en «Series»: puede ser real (choque) o un error de la fuente. |
+| Revisión de datos ya publicados | Informativa: la fuente corrigió datos viejos. |
+| Plantilla manual sin llenar | Llenar el CSV de `data/manual/` (ver abajo). |
+
+**Avisos por correo.** El workflow abre un issue «Alertas del monitor» en GitHub cuando hay
+alertas altas o medias, comenta cada alerta nueva y lo cierra cuando se resuelven. Cada lunes
+comenta un resumen en «Resumen semanal del monitor»: si un lunes no llega, el proceso se
+detuvo. Los correos llegan si sigues el repositorio (Watch) y tienes activas las
+notificaciones de GitHub por correo.
+
+**Llenar una serie manual.** En GitHub, abre `data/manual/<serie>.csv` → ícono de lápiz →
+agrega filas con `fecha` (AAAA-MM-01), `id` (el de la serie), `territorio` (`00` nacional),
+`valor`, `unidad`, `fuente` → **Commit changes**. Se incorpora en la siguiente actualización (o
+lánzala a mano).
+
+**Lanzar una actualización a mano.** Actions → «Actualizar datos» → Run workflow.
+
+**Cambiar algo.** Los mandatos presidenciales están en `config/gobiernos.yaml`; las recetas
+de cada serie en `config/series.yaml` (rangos de alerta en `alertas`); los colores por bloque
+en `app/logica.py`.
+
 ## Estado
 
 | Fase | Contenido | Estado |
@@ -94,10 +142,33 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 
 - **Errores** (la descarga se rechaza y se conserva el último dato bueno): faltan columnas,
   no hay filas, hay valores vacíos o fechas repetidas, hay fechas futuras (salvo series
-  anuales como las proyecciones de población) o la serie termina antes que la guardada.
+  anuales como las proyecciones de población), la serie termina antes que la guardada o trae
+  menos del 80 % de las filas guardadas.
 - **Avisos** (la descarga se acepta y las filas quedan marcadas en `alerta`): valores fuera
-  del rango `alertas` de la receta y cambios de más de 4 desviaciones estándar (con al menos
-  24 datos).
+  del rango `alertas` de la receta, cambios de más de 4 desviaciones estándar (con al menos
+  24 datos), revisiones de más de 2 % en datos de hace más de un año y posibles cambios de
+  base (más de la mitad de los datos ya publicados cambió más de 2 %).
+
+### Alertas (`pipeline/alertas.py`)
+
+Después de cada actualización se calculan las alertas y se guardan en
+`data/processed/alertas.parquet` y `docs/alertas.md`, cada una con la fecha en que apareció.
+
+| Alerta | Severidad | Cuándo |
+|---|---|---|
+| Falla la mayoría de las fuentes | alta | más de la mitad de las fuentes automáticas falló |
+| Fuente sin datos | alta | la fuente nunca se ha podido descargar |
+| Fuente caída varios días | alta | 3 actualizaciones seguidas fallando |
+| Posible cambio de base o de unidades | alta | más de la mitad de la historia cambió más de 2 % |
+| Serie desactualizada | media | el último dato es más viejo de lo que permiten su frecuencia y el rezago del catálogo |
+| Salto reciente | media | salto de más de 4 d.e. en el último año (nacional o departamentos) |
+| Valor fuera de rango | media | fuera de los límites `alertas` de la receta |
+| Revisión de datos ya publicados | media | datos de hace más de un año cambiaron más de 2 % |
+| Fallo aislado | baja | falló una o dos veces seguidas |
+| Plantilla manual sin llenar | baja | el CSV de `data/manual/` está vacío |
+
+`pipeline/notificar.py` publica las altas y medias en el issue «Alertas del monitor» y, los
+lunes, el resumen semanal.
 
 ## Reglas clave
 

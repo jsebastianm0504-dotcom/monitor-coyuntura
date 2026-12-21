@@ -264,3 +264,21 @@ def test_resumen_fallos():
         }
     )
     assert a.resumen_fallos(estado) == (2, 3)
+
+
+def test_fallos_seguidos_y_alertas(entorno):
+    raiz, rutas = entorno
+    bueno = {"pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+             "fis_recaudo": descarga("fis_recaudo", [50, 55])}  # fmt: skip
+    a.actualizar(RECETAS, rutas, falso(bueno), raiz)
+    caido = {**bueno, "fis_recaudo": ConnectionError("502")}
+    for esperado in (1, 2, 3):
+        estado = a.actualizar(RECETAS, rutas, falso(caido), raiz).set_index("receta")
+        assert estado.loc["fis_recaudo", "fallos_seguidos"] == esperado
+    alertas = pd.read_parquet(raiz / "data" / "processed" / "alertas.parquet")
+    assert "fuente_caida:fis_recaudo" in set(alertas["clave"])
+    assert "Fuente caída" in (raiz / "docs" / "alertas.md").read_text(encoding="utf-8")
+    estado = a.actualizar(RECETAS, rutas, falso(bueno), raiz).set_index("receta")
+    assert estado.loc["fis_recaudo", "fallos_seguidos"] == 0
+    alertas = pd.read_parquet(raiz / "data" / "processed" / "alertas.parquet")
+    assert "fuente_caida:fis_recaudo" not in set(alertas["clave"])

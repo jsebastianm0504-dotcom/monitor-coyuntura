@@ -28,6 +28,7 @@ import yaml
 
 from extractores import REGISTRO
 from extractores.comun import COLUMNAS, validar_contrato
+from pipeline import alertas as al
 from pipeline.transformar import TRANSFORMACIONES, transformar
 from pipeline.validar import Hallazgo, validar
 
@@ -35,12 +36,16 @@ RAIZ = Path(__file__).resolve().parents[1]
 SERIES = RAIZ / "data" / "processed" / "series.parquet"
 ESTADO = RAIZ / "data" / "processed" / "estado_fuentes.parquet"
 INFORME = RAIZ / "docs" / "estado_fuentes.md"
+ALERTAS = RAIZ / "data" / "processed" / "alertas.parquet"
+INFORME_ALERTAS = RAIZ / "docs" / "alertas.md"
+CATALOGO = RAIZ / "catalogo" / "indicadores.csv"
 ID_IPC = "pre_ipc_total"
 ID_POBLACION = "soc_poblacion"
 COLUMNAS_SERIES = COLUMNAS + ["receta", "alerta"] + TRANSFORMACIONES
 COLUMNAS_ESTADO = [
     "receta", "nombre", "estado_receta", "fuente", "resultado", "ultimo_dato",
     "ultima_descarga_exitosa", "ultimo_intento", "filas", "series", "ultimo_error", "avisos",
+    "fallos_seguidos",
 ]  # fmt: skip
 
 log = logging.getLogger("actualizar")
@@ -96,8 +101,10 @@ def procesar_receta(
         "receta": receta["id"], "nombre": receta["nombre"], "estado_receta": receta["estado"],
         "fuente": receta.get("extractor", "manual"), "ultimo_intento": ahora,
         "ultima_descarga_exitosa": (estado_previo or {}).get("ultima_descarga_exitosa"),
-        "ultimo_error": "", "avisos": "",
+        "ultimo_error": "", "avisos": "", "fallos_seguidos": 0,
     }  # fmt: skip
+    fallos_previos = (estado_previo or {}).get("fallos_seguidos")
+    fallos_previos = 0 if fallos_previos is None or pd.isna(fallos_previos) else int(fallos_previos)
     hallazgos: list[Hallazgo] = []
     try:
         if receta["estado"] == "manual":
@@ -117,6 +124,7 @@ def procesar_receta(
         estado.update(
             resultado="error_conserva" if not anterior.empty else "error_sin_datos",
             ultimo_error=_resumen_error(error),
+            fallos_seguidos=fallos_previos + 1,
             filas=len(anterior),
             series=anterior["id"].nunique() if not anterior.empty else 0,
             ultimo_dato=anterior["fecha"].max() if not anterior.empty else pd.NaT,
@@ -183,11 +191,48 @@ def a_markdown(estado: pd.DataFrame) -> str:
     return "\n".join(lineas) + "\n"
 
 
+def rezagos_del_catalogo(recetas: list[dict], ruta: Path = CATALOGO) -> dict[str, int | None]:
+    """Rezago de publicación en días por receta, según la columna "Rezago aprox." del catálogo."""
+    if not ruta.exists():
+        return {}
+    catalogo = pd.read_csv(ruta, encoding="utf-8-sig")
+    por_fila = dict(zip(catalogo.index + 2, catalogo["Rezago aprox."], strict=True))
+    return {r["id"]: al.rezago_en_dias(por_fila.get(r.get("catalogo_fila"))) for r in recetas}
+
+
+def guardar_alertas(
+    estado: pd.DataFrame,
+    recetas: list[dict],
+    raiz: Path = RAIZ,
+    rutas: tuple[Path, Path] = (ALERTAS, INFORME_ALERTAS),
+    hoy: pd.Timestamp | None = None,
+) -> pd.DataFrame:
+    """Calcula las alertas y las guarda si cambiaron. Devuelve la tabla."""
+    ruta_tabla, ruta_informe = rutas
+    hoy = hoy or pd.Timestamp(datetime.now(UTC).date())
+    anteriores = leer_parquet(ruta_tabla, al.COLUMNAS)
+    lista = al.calcular(
+        estado, {r["id"]: r for r in recetas},
+        rezagos_del_catalogo(recetas, raiz / "catalogo" / "indicadores.csv"), hoy,
+    )  # fmt: skip
+    tabla = al.con_fechas(lista, anteriores, hoy)
+    for alerta in al.nuevas(tabla, hoy).itertuples():
+        log.warning("Alerta nueva (%s) %s: %s", alerta.severidad, alerta.clave, alerta.mensaje)
+    if _comparable(tabla, [], ["clave"]).equals(_comparable(anteriores, [], ["clave"])):
+        return tabla
+    ruta_tabla.parent.mkdir(parents=True, exist_ok=True)
+    tabla.to_parquet(ruta_tabla, index=False)
+    ruta_informe.parent.mkdir(parents=True, exist_ok=True)
+    ruta_informe.write_text(al.a_markdown(tabla, hoy), encoding="utf-8")
+    return tabla
+
+
 def actualizar(
     recetas: list[dict],
     rutas: tuple[Path, Path, Path] = (SERIES, ESTADO, INFORME),
     extraer: Callable[[dict], pd.DataFrame] | None = None,
     raiz: Path = RAIZ,
+    rutas_alertas: tuple[Path, Path] | None = None,
 ) -> pd.DataFrame:
     """Procesa las recetas, guarda series, estado e informe. Devuelve el estado."""
     ruta_series, ruta_estado, ruta_informe = rutas
@@ -219,6 +264,13 @@ def actualizar(
     for col in ["ultimo_dato", "ultima_descarga_exitosa", "ultimo_intento"]:
         estado[col] = pd.to_datetime(estado[col])
     series = series.sort_values(["receta", "id", "territorio", "fecha"]).reset_index(drop=True)
+    estado["fallos_seguidos"] = estado["fallos_seguidos"].fillna(0).astype(int)
+    if rutas_alertas is None:
+        rutas_alertas = (
+            raiz / ALERTAS.relative_to(RAIZ),
+            raiz / INFORME_ALERTAS.relative_to(RAIZ),
+        )
+    guardar_alertas(estado, cargar_todas_o(recetas, raiz), raiz, rutas_alertas)
     if not hubo_cambios(series, guardadas, estado, estado_viejo):
         log.info("Sin cambios en datos ni en el estado de las fuentes: no se reescriben archivos")
         return estado

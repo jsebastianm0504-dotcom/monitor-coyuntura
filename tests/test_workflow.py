@@ -26,7 +26,7 @@ def test_horario_y_disparo_manual():
 
 def test_permiso_de_escritura_y_sin_ejecuciones_simultaneas():
     flujo = cargar()
-    assert flujo["permissions"] == {"contents": "write"}
+    assert flujo["permissions"] == {"contents": "write", "issues": "write"}
     assert flujo["concurrency"]["cancel-in-progress"] is False
 
 
@@ -38,3 +38,11 @@ def test_corre_el_pipeline_y_solo_guarda_datos():
     assert "git diff --cached --quiet" in comandos
     pipeline = next(p for p in pasos if p.get("id") == "pipeline")
     assert pipeline["env"]["FRED_API_KEY"] == "${{ secrets.FRED_API_KEY }}"
+
+
+def test_avisa_por_github_con_resumen_los_lunes():
+    pasos = cargar()["jobs"]["actualizar"]["steps"]
+    aviso = next(p for p in pasos if "notificar" in p.get("run", ""))
+    assert "--resumen-semanal" in aviso["run"]
+    assert aviso["env"]["GITHUB_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
+    assert aviso["if"].startswith("always()")

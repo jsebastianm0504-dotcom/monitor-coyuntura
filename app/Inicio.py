@@ -52,12 +52,17 @@ def main() -> None:
     estado = datos.estado_fuentes()
     conserva = int((estado["resultado"] == "error_conserva").sum())
     sin_datos = int((estado["resultado"] == "error_sin_datos").sum())
-    if conserva or sin_datos:
+    activas = datos.alertas()
+    altas = int((activas["severidad"] == "alta").sum())
+    medias = int((activas["severidad"] == "media").sum())
+    if conserva or sin_datos or altas or medias:
         partes = []
         if conserva:
             partes.append(f"{conserva} fuente(s) fallaron y muestran su último dato bueno")
         if sin_datos:
             partes.append(f"{sin_datos} fuente(s) todavía no tienen datos")
+        if altas or medias:
+            partes.append(f"{altas} alerta(s) alta(s) y {medias} media(s) por revisar")
         st.warning(
             "; ".join(partes) + ". Detalle en «Estado de fuentes».", icon=":material/warning:"
         )
