@@ -2,10 +2,15 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
 WORKFLOW = RAIZ / ".github" / "workflows" / "actualizar.yml"
+
+pytestmark = pytest.mark.skipif(
+    not WORKFLOW.exists(), reason="copia sin la carpeta .github (está en GitHub)"
+)
 
 
 def cargar() -> dict:
