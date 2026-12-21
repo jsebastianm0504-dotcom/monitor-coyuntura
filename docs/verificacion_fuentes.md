@@ -64,9 +64,22 @@ versionan (pesan 0,3–2 MB); en la Fase 2 se guardarán recortes pequeños como
 | Proyecciones de población | DANE | `/files/censo2018/proyecciones-de-poblacion/Departamental/PPED-AreaSexoEdadDep-2018-2050_VP.xlsx` | xlsx | **verificado**: hoja `PobDepartamentalxÁreaSexoEdad`, formato largo (DP, DPNOM, AÑO, ÁREA, TOTAL…), 2018–2050; usar filas con ÁREA = Total |
 | Homicidio, extorsión, secuestro | Policía | `policia.gov.co/sites/default/files/C.S_DELICTIVO_MENSUAL_ANUAL_2020_2026.xlsx` (40 MB) | xlsx | **verificado**: Cuadro 2 homicidio intencional, Cuadro 8 extorsión, Cuadro 11 retención ilegal (secuestro). Filas = departamento y municipio **con código DIVIPOLA** (`05 - ANTIOQUIA`, `05001 - Medellín`); columnas = año → mes → arma o medio. Solo 2020–2026 |
 | Hurto a personas | Policía | mismo archivo | xlsx | **pendiente**: el Cuadro 10 trae "hurtos en todas sus modalidades", sin separar hurto a personas |
-| Cartera, calidad de cartera | Superfinanciera | página `superfinanciera.gov.co/publicaciones/10115251/` | ? | pendiente |
-| Recaudo tributario | DIAN | página `dian.gov.co/dian/cifras/Paginas/EstadisticasRecaudo.aspx` | ? | pendiente |
-| Deuda bruta y neta GNC | MinHacienda | página `minhacienda.gov.co/politica-fiscal/cifras-de-politica-fiscal/gobierno-nacional-central/deuda` | ? | pendiente |
-| Producción de petróleo | ANH | página de estadísticas de producción de `anh.gov.co` | ? | pendiente |
+| Cartera, calidad de cartera | Superfinanciera | página `superfinanciera.gov.co/publicaciones/10115251/` | ? | **pendiente**: la página no expone archivos descargables (el contenido parece un tablero embebido) |
+| Recaudo tributario | DIAN | `dian.gov.co/dian/cifras/EstadisticasRecaudo/Recaudo-mensual-por-tipo-de-impuesto-2000-2026.zip` (138 KB) | zip con Excel | **enlace verificado** (HEAD 200, actualizado 2026-12-04). También `Recaudo-bruto-por-seccionales-y-tipo-de-impuesto-2005-2026.xlsx` (212 KB) |
+| Deuda bruta y neta GNC | MinHacienda | página `minhacienda.gov.co/.../gobierno-nacional-central/deuda` | xlsx (Liferay) | **manual**: la serie publicada es **trimestral** ("Deuda trimestral GNC PIB Móvil 3T2026"), no mensual; y el sitio activó un bloqueo antibots (Radware) al navegar. No se intenta esquivar |
+| Producción de petróleo | ANH | `anh.gov.co/documents/33830/Producción_Fiscalizada_Crudo_2026_9x9dS8I.xlsx` (63 KB) | xlsx | **enlace verificado**: un archivo por año (2013–2026) con sufijo aleatorio; el extractor busca por el texto "Producción Fiscalizada de Crudo AAAA" |
 
 Las rutas DANE son relativas a `https://www.dane.gov.co`.
+
+## Lote 2 (búsqueda del 2026-12-21)
+
+| Serie(s) | Fuente | URL o endpoint | Formato | Estado |
+|---|---|---|---|---|
+| Precio del Brent | FRED (datos de la EIA) | `fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU` | CSV | **verificado**: 10.325 obs. diarias, 1987-05-20 a 2026-12-15 (83,33 USD) |
+| Tasa de fondos federales | FRED | `fredgraph.csv?id=DFEDTARU` y `DFEDTARL` (límites del rango) | CSV | **verificado**: desde 2008-12-16; 4,25 % (techo) al 2026-12-20. FRED devuelve 403 si las consultas van muy seguidas: pausar varios segundos o usar la API con clave |
+| Cuenta corriente | BanRep (backend del portal) | `suameca.banrep.gov.co/estadisticas-economicas-back/rest/estadisticaEconomicaRestService/consultaInformacionSerieXTipoDato?idSerie=15136` | JSON | **ruta encontrada, no documentada**: serie 15136, trimestral 2000T1–2026T3, millones de USD. Menú 414001 lista cuenta corriente, financiera, ingreso primario y secundario |
+| IED, IPC sin alimentos, inflación básica, tasas de colocación | BanRep (backend del portal) | mismo servicio | JSON | **pendiente**: falta ubicar los `idSerie` |
+| Importaciones CUODE mensual | DANE | `/files/operaciones/IMP/anex-IMP-sep2026.xlsx` (1,7 MB) | xlsx | **enlace verificado**, falta revisar que traiga la CUODE mensual |
+| IPC por divisiones | DANE | página "IPC grupos de gasto" | ? | **pendiente** |
+| Desplazamiento forzado | Unidad para las Víctimas | portal `datospaz.unidadvictimas.gov.co` (boletines PDF) | PDF | **pendiente**: falta una fuente estructurada |
+| Hectáreas de coca | UNODC-SIMCI / Observatorio de Drogas | informes PDF | PDF | **pendiente**: falta una fuente estructurada |
