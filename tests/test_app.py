@@ -280,3 +280,10 @@ def test_boton_de_mismos_dias():
     assert not app.exception
     assert app.radio[0].value == "Mismos días que el gobierno actual"
     assert any("Ventana: los primeros" in c.value for c in app.caption)
+
+
+def test_titulo_territorial_con_empate_en_el_minimo():
+    corte = pd.DataFrame({"territorio": ["05", "11", "95"], "valor": [7.0, 0.0, 0.0]})
+    ranking, _ = logica.ranking_territorial(corte, "valor", {"05": "A", "11": "B", "95": "C"})
+    titulo = logica.titulo_territorial(ranking, None, "valor", meta(), pd.Timestamp("2026-10-01"))
+    assert "2 departamentos comparten el más bajo (0 casos)" in titulo

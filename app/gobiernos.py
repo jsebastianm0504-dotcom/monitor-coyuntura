@@ -260,6 +260,14 @@ def titulo_periodos(tabla: pd.DataFrame, estadistico: str, texto_valor) -> str:
     aclaracion = ""
     if len(completos) >= 2 and len(completos) < len(validos):
         validos, aclaracion = completos, " entre los periodos completos"
+    elif len(completos) < len(validos):
+        # No hay dos periodos completos para ordenar: se listan los valores sin compararlos.
+        partes = [
+            f"{f['periodo']}{'' if f.name in completos.index else ' (incompleto)'}, "
+            f"{texto_valor(f[estadistico])}"
+            for _, f in validos.iterrows()
+        ]
+        return "; ".join(partes) + " (no hay dos periodos completos para ordenarlos)"
     alto = validos.loc[validos[estadistico].idxmax()]
     bajo = validos.loc[validos[estadistico].idxmin()]
     nombre = {"promedio": "el promedio", "cambio": "el cambio", "final": "el último dato"}[

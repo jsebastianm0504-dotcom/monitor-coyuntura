@@ -148,3 +148,13 @@ def test_mismos_dias_no_pasan_del_fin_del_mandato():
     gobiernos = gob.cargar_gobiernos()
     periodos = gob.periodos_mismos_dias(gobiernos, 5000)
     assert periodos[0].fin == pd.Timestamp("1994-08-07")
+
+
+def test_titulo_no_ordena_si_no_hay_dos_periodos_completos():
+    tabla = pd.DataFrame({
+        "periodo": ["Petro 2022-2026", "De la Espriella 2026-2030"], "promedio": [26.0, 26.4],
+        "en_curso": [False, False], "parcial": [False, True],
+    })  # fmt: skip
+    titulo = gob.titulo_periodos(tabla, "promedio", lambda v: f"{v:.1f}")
+    assert "más alto" not in titulo
+    assert "De la Espriella 2026-2030 (incompleto), 26.4" in titulo

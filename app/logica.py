@@ -422,9 +422,14 @@ def titulo_territorial(
     unidad = meta.unidad if medida == "valor" else ""
     primero, ultimo = ranking.iloc[0], ranking.iloc[-1]
     alto, bajo = EXTREMOS.get(medida, ("el valor más alto", "el más bajo"))
+    empatados = int((ranking[medida] == ultimo[medida]).sum())
+    if empatados > 1:
+        quien_bajo = f"{empatados} departamentos comparten el más bajo"
+    else:
+        quien_bajo = f"{ultimo['departamento']} {bajo}"
     texto = (
         f"{primero['departamento']} registra {alto} "
-        f"({con_unidad(primero[medida], unidad).strip()}) y {ultimo['departamento']} {bajo} "
+        f"({con_unidad(primero[medida], unidad).strip()}) y {quien_bajo} "
         f"({con_unidad(ultimo[medida], unidad).strip()}) en {periodo(fecha, meta.frecuencia)}"
     )
     if nacional is not None:
