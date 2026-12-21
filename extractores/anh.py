@@ -69,7 +69,7 @@ def extraer(receta: dict) -> pd.DataFrame:
     partes = []
     for anio in range(PRIMER_ANIO, date.today().year + 1):
         try:
-            url = buscar_enlace(html, p["pagina"], texto=p["texto_enlace"].format(anio=anio))
+            url = buscar_enlace(html, p["pagina"], patron=p["patron_enlace"].format(anio=anio))
         except LookupError:
             log.warning("ANH: no hay archivo para %d", anio)
             continue

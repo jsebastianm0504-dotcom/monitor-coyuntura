@@ -217,7 +217,7 @@ series:
   extractor: anh_excel
   parametros:
     pagina: https://www.anh.gov.co/es/operaciones-y-regal%C3%ADas/sistemas-integrados-operaciones/estad%C3%ADsticas-de-producci%C3%B3n/
-    texto_enlace: Producción Fiscalizada de Crudo {anio}
+    patron_enlace: Fiscalizada_Crudo_{anio}[^/]*\.xlsx$
     hoja: Campos bpdc
   frecuencia: mensual
   unidad: barriles por día calendario
@@ -227,7 +227,8 @@ series:
   alertas:
     minimo: 0
   quiebres: []
-  notas: 'viene por campo y con nombres de departamento: se suma y se mapea a DIVIPOLA'
+  notas: 'viene por campo y con nombres de departamento: se suma y se mapea a DIVIPOLA. Los textos de
+    los enlaces varían por año (''de Crudo'' / ''Crudo''): se busca por la URL'
 - id: pre_ipc_total
   nombre: IPC total
   catalogo_fila: 30
