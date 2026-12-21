@@ -147,3 +147,15 @@ def test_cada_territorio_se_transforma_aparte():
         ]
         == 100.0
     )
+
+
+def test_tasa_100k_anual_si_tambien_pide_acumulado():
+    datos = mensual([10.0] * 12, inicio="2024-01-01").assign(territorio="05")
+    poblacion = pd.DataFrame(
+        {"territorio": ["05"], "fecha": pd.to_datetime(["2024-01-01"]), "valor": [1_000_000.0]}
+    )
+    salida = t.transformar(
+        datos, receta("mensual", "acumulado_12", "tasa_100k"), poblacion=poblacion
+    )
+    assert salida["tasa_100k"].iloc[-1] == pytest.approx(12.0)  # 120 casos en 12 meses
+    assert salida["tasa_100k"].iloc[:11].isna().all()

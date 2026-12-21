@@ -7,8 +7,10 @@ Cada transformación agrega una columna, calculada por serie (`id`) y territorio
 - var_mensual: variación % frente al mes anterior (solo series mensuales).
 - media_movil_3: promedio de los últimos 3 periodos (exige los 3).
 - acumulado_12: suma de los últimos 12 meses (12 meses o 4 trimestres; exige la ventana completa).
-- tasa_100k: valor por 100.000 habitantes con las proyecciones de población del DANE del mismo
-  año (departamentos y nacional). Los municipios quedan vacíos.
+- tasa_100k: casos por 100.000 habitantes con las proyecciones de población del DANE del mismo
+  año (departamentos y nacional; los municipios quedan vacíos). Si la receta también pide
+  acumulado_12, la tasa se calcula sobre los últimos 12 meses (tasa anual, la medida usual para
+  delitos); si no, sobre el valor del periodo.
 - real: valor en pesos del último mes del IPC (deflactado con pre_ipc_total).
 - percentil_historico: posición del dato en toda la historia de la serie (0 a 1).
 - z: desviaciones estándar frente al promedio de toda la historia.
@@ -97,14 +99,20 @@ def acumulado_12(grupo: pd.DataFrame, frecuencia: str) -> pd.Series:
     return _rodante(grupo, frecuencia, periodos, "sum")
 
 
-def tasa_100k(grupo: pd.DataFrame, poblacion: pd.DataFrame | None) -> pd.Series:
-    """Valor por 100.000 habitantes; `poblacion` tiene territorio, fecha (1 de enero), valor."""
+def tasa_100k(
+    grupo: pd.DataFrame, poblacion: pd.DataFrame | None, casos: pd.Series | None = None
+) -> pd.Series:
+    """`casos` (por defecto el valor) por 100.000 habitantes.
+
+    `poblacion` tiene territorio, fecha (1 de enero) y valor.
+    """
     if poblacion is None or poblacion.empty:
         return _vacia(grupo)
     pob = poblacion.assign(anio=poblacion["fecha"].dt.year).set_index(["territorio", "anio"])
     claves = pd.MultiIndex.from_arrays([grupo["territorio"], grupo["fecha"].dt.year])
     habitantes = pob["valor"].reindex(claves).to_numpy()
-    return grupo["valor"] / habitantes * 100_000
+    casos = grupo["valor"] if casos is None else casos
+    return casos / habitantes * 100_000
 
 
 def real(grupo: pd.DataFrame, ipc: pd.Series | None) -> pd.Series:
@@ -153,7 +161,9 @@ def transformar(
         "var_mensual": lambda g: var_mensual(g, frecuencia),
         "media_movil_3": lambda g: media_movil_3(g, frecuencia),
         "acumulado_12": lambda g: acumulado_12(g, frecuencia),
-        "tasa_100k": lambda g: tasa_100k(g, poblacion),
+        "tasa_100k": lambda g: tasa_100k(
+            g, poblacion, acumulado_12(g, frecuencia) if "acumulado_12" in pedidas else None
+        ),
         "real": lambda g: real(g, ipc),
         "percentil_historico": percentil_historico,
         "z": z,
