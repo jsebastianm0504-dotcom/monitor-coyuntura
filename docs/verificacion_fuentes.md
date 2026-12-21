@@ -1,4 +1,4 @@
-# Verificación de fuentes (Fase 1, en curso)
+# Verificación de fuentes (Fase 1)
 
 Estados: **verificado** (descargado y leído), **enlace verificado** (la URL responde 200, sin descargar aún),
 **pendiente** (página encontrada, falta el archivo exacto), **manual** (sin acceso estable).

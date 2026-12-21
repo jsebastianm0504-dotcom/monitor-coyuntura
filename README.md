@@ -9,7 +9,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Entorno: estructura, dependencias, pruebas | Hecha |
-| 1 | Diccionario de series y verificación de fuentes | Pendiente |
+| 1 | Diccionario de series y verificación de fuentes | Hecha (con pendientes) |
 | 2 | Extractores por fuente | Pendiente |
 | 3 | Transformaciones, validaciones y `estado_fuentes` | Pendiente |
 | 4 | Workflow diario de GitHub Actions | Pendiente |
@@ -47,6 +47,7 @@ ruff format .       # da formato al código
 
 ```
 catalogo/indicadores.csv         Catálogo de indicadores (fuente de verdad de metadatos)
+catalogo/ids_nucleo.csv          ID de cada serie Núcleo y su estado (verificado/pendiente/manual)
 config/series.yaml               Una receta por serie
 extractores/<fuente>.py          Un módulo por fuente
 pipeline/transformar.py          Transformaciones declaradas en las recetas
@@ -58,6 +59,8 @@ data/processed/series.parquet    Todas las series en formato largo
 data/processed/estado_fuentes.parquet
 app/Inicio.py, app/pages/        App de Streamlit
 tests/, tests/fixtures/          Pruebas y archivos de ejemplo
+docs/verificacion_fuentes.md     Evidencia de cada fuente consultada en vivo
+herramientas/                    Utilidades sueltas (p. ej. limpiar Excel con nombres rotos)
 .github/workflows/actualizar.yml Ejecución diaria a las 11:00 UTC (6:00 a. m. en Colombia)
 ```
 
