@@ -1,15 +1,9 @@
-# Diagnóstico TLS suameca.banrep.gov.co (Mon Dec 21 01:12:18 UTC 2026)
+# Certificado intermedio de suameca (Mon Dec 21 01:15:02 UTC 2026)
 ```
-depth=0 jurisdictionC=CO, jurisdictionST=Bogota, businessCategory=Private Organization, serialNumber=80800152, C=CO, L=Bogota, O=BANCO DE LA REPUBLICA, CN=suameca.banrep.gov.co
-verify error:num=20:unable to get local issuer certificate
-verify return:1
-depth=0 jurisdictionC=CO, jurisdictionST=Bogota, businessCategory=Private Organization, serialNumber=80800152, C=CO, L=Bogota, O=BANCO DE LA REPUBLICA, CN=suameca.banrep.gov.co
-verify error:num=21:unable to verify the first certificate
-verify return:1
-depth=0 jurisdictionC=CO, jurisdictionST=Bogota, businessCategory=Private Organization, serialNumber=80800152, C=CO, L=Bogota, O=BANCO DE LA REPUBLICA, CN=suameca.banrep.gov.co
-verify return:1
- 0 s:jurisdictionC=CO, jurisdictionST=Bogota, businessCategory=Private Organization, serialNumber=80800152, C=CO, L=Bogota, O=BANCO DE LA REPUBLICA, CN=suameca.banrep.gov.co
-   i:C=US, O=DigiCert Inc, CN=GeoTrust EV RSA CA G2
- 1 s:C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2
-   i:C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2
+AIA: http://cacerts.digicert.com/GeoTrustEVRSACAG2.crt
+subject=C=US, O=DigiCert Inc, CN=GeoTrust EV RSA CA G2
+issuer=C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2
+notAfter=Jul  2 12:42:57 2030 GMT
+sha256 Fingerprint=2D:14:0F:20:B8:A9:6E:2B:4D:2F:1C:C5:AC:A5:E5:A1:E7:DC:56:A7:49:1E:51:09:06:96:0F:38:D2:D2:1A:EF
+/tmp/hoja.pem: OK
 ```
