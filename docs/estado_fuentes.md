@@ -1,6 +1,6 @@
 # Estado de las fuentes
 
-Actualizado el 2026-12-21 03:07 UTC. aviso: 9, error_sin_datos: 1, manual_vacia: 9, ok: 30.
+Actualizado el 2026-12-21 04:11 UTC. aviso: 9, manual_vacia: 9, ok: 31.
 
 `error_conserva` = la fuente falló y se muestra el último dato bueno. `manual_vacia` = la plantilla de data/manual/ no tiene datos todavía.
 
@@ -26,7 +26,7 @@ Actualizado el 2026-12-21 03:07 UTC. aviso: 9, error_sin_datos: 1, manual_vacia:
 | fis_deuda_gnc | manual_vacia |  |  | 0 |  |
 | fis_recaudo_bruto | ok | 2026-10-01 | 2026-12-21 | 322 |  |
 | int_brent | aviso | 2026-12-15 | 2026-12-21 | 9152 | salto: 7 saltos de más de 4 d.e. en el último año (int_brent/00 2026-07-23, int_brent/00 2026-10-02, int_brent/00 2026-11-04); 51 en toda la historia |
-| int_fed_piso | error_sin_datos |  |  | 0 | HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL |
+| int_fed_piso | ok | 2026-12-20 | 2026-12-21 | 6579 |  |
 | int_fed_techo | ok | 2026-12-20 | 2026-12-21 | 6579 |  |
 | lab_desempleo | ok | 2026-10-01 | 2026-12-21 | 310 |  |
 | lab_desempleo_desest | ok | 2026-10-01 | 2026-12-21 | 310 |  |
