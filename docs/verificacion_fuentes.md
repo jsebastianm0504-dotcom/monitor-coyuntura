@@ -130,3 +130,19 @@ absorbe la diferencia. No se corrige: la validación de la Fase 3 debe marcarlo.
 publicados (se descartan los meses finales sin casos); la ANH incluye un "DEPARTAMENTO NN" sin
 código DIVIPOLA (cuenta solo en el total nacional); el IPI tiene un espacio al final del nombre
 de la hoja; la GEIH de informalidad usa rótulos como "Nov 21 - ene 22".
+
+## Fase 2: prueba en vivo en GitHub Actions (2026-12-21)
+
+Workflow `prueba_extractores.yml`, 5 ejecuciones. Informe de la última en `docs/prueba_en_vivo.md`.
+**Las 40 recetas verificadas funcionaron en vivo al menos una vez**; la última corrida tuvo 38 de 40.
+
+- **BanRep, servicio interno (suameca):** el servidor no envía su certificado intermedio
+  (GeoTrust EV RSA CA G2). Se obtuvo por AIA desde `cacerts.digicert.com`, se verificó con
+  `openssl verify` y se guardó en `certs/suameca_intermedio.pem` (evidencia en
+  `docs/diagnostico_tls.md`). TLS sigue activo; solo se completa la cadena.
+- **ANH:** con la búsqueda por URL se leen los 14 archivos anuales: 3.294 filas, 2013-01 a 2026-09,
+  22 departamentos + nacional. Los archivos viejos nombran distinto la hoja.
+- **Fallas intermitentes observadas:** DANE responde 502 a ratos; FRED devuelve 403 a la descarga
+  CSV desde servidores de GitHub en algunas corridas (en otras funciona); la ANH tuvo un tiempo de
+  espera agotado una vez. Ningún fallo detiene a las demás series. La Fase 3 debe conservar el
+  último dato bueno cuando una fuente falla (estado_fuentes).

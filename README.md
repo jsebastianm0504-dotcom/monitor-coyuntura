@@ -10,7 +10,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 |---|---|---|
 | 0 | Entorno: estructura, dependencias, pruebas | Hecha |
 | 1 | Diccionario de series y verificación de fuentes | Hecha (con pendientes) |
-| 2 | Extractores por fuente | En curso: BanRep, FRED, DANE, Policía, DIAN, ANH |
+| 2 | Extractores por fuente | Hecha para las 40 recetas verificadas (prueba en vivo en Actions) |
 | 3 | Transformaciones, validaciones y `estado_fuentes` | Pendiente |
 | 4 | Workflow diario de GitHub Actions | Pendiente |
 | 5 | App Streamlit | Pendiente |
@@ -84,6 +84,12 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 - Las fuentes sin acceso estable se marcan como `manual` y tienen plantilla en `data/manual/`.
 - Las claves de API van en variables de entorno o en los Secrets de GitHub, nunca en el código.
 - Una fuente por serie. Cada descarga reemplaza la serie completa (hay revisiones).
+
+## Prueba en vivo de los extractores
+
+En GitHub, pestaña **Actions → Prueba en vivo de extractores → Run workflow**. El informe queda en
+`docs/prueba_en_vivo.md`. Opcional: guardar una clave gratuita de FRED como Secret
+`FRED_API_KEY` (Settings → Secrets and variables → Actions) para evitar los bloqueos 403.
 
 ## Notas técnicas
 
