@@ -23,7 +23,11 @@ PRIMER_ANIO = 2013
 
 def leer(contenido: bytes, receta: dict, anio: int) -> pd.DataFrame:
     """Suma los campos por departamento. El total nacional sale de la fila 'Total General'."""
-    df = leer_hoja(contenido, receta["parametros"]["hoja"])
+    try:
+        df = leer_hoja(contenido, receta["parametros"]["hoja"])
+    except ValueError:  # los archivos de años anteriores nombran distinto la hoja
+        log.info("ANH %d: hoja %r no existe, se usa la primera", anio, receta["parametros"]["hoja"])
+        df = leer_hoja(contenido, 0)
     h = fila_que_empieza(df, 0, "Departamento")
     meses = {
         c: mes_a_numero(df.iat[h, c]) for c in df.columns if c >= 5 and mes_a_numero(df.iat[h, c])
@@ -73,5 +77,10 @@ def extraer(receta: dict) -> pd.DataFrame:
         except LookupError:
             log.warning("ANH: no hay archivo para %d", anio)
             continue
-        partes.append(leer(descargar(url), receta, anio))
+        try:
+            partes.append(leer(descargar(url), receta, anio))
+        except (LookupError, ValueError) as error:
+            log.warning("ANH %d: no se pudo leer %s (%s)", anio, url, error)
+    if not partes:
+        raise LookupError("ANH: no se pudo leer ningún archivo anual")
     return pd.concat(partes, ignore_index=True)

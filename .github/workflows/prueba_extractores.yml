@@ -27,11 +27,20 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m pipeline.prueba_en_vivo
+      - name: Diagnóstico TLS de suameca (temporal)
+        run: |
+          {
+            echo "# Diagnóstico TLS suameca.banrep.gov.co ($(date -u))"
+            echo '```'
+            openssl s_client -connect suameca.banrep.gov.co:443 -servername suameca.banrep.gov.co -showcerts </dev/null 2>&1 \
+              | grep -E "^( [0-9] s:| *i:|depth|verify|Verify return code)" | head -40
+            echo '```'
+          } > docs/diagnostico_tls.md
       - name: Guardar el informe en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/prueba_en_vivo.md
+          git add docs/prueba_en_vivo.md docs/diagnostico_tls.md
           git commit -m "Informe de la prueba en vivo de extractores" || exit 0
           git pull --rebase
           git push

@@ -36,7 +36,12 @@ def probar(receta: dict) -> dict:
     except Exception as error:  # noqa: BLE001 - se registra y se sigue con la siguiente fuente
         log.exception("Falló %s", receta["id"])
         segundos = round(time.monotonic() - inicio)
-        mensaje = f"{type(error).__name__}: {str(error)[:200]}"
+        texto = str(error)
+        mensaje = (
+            f"{type(error).__name__}: {texto[:120]} … {texto[-200:]}"
+            if len(texto) > 320
+            else f"{type(error).__name__}: {texto}"
+        )
         return {"id": receta["id"], "resultado": "error", "segundos": segundos, "error": mensaje}
 
 
