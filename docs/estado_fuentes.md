@@ -1,6 +1,6 @@
 # Estado de las fuentes
 
-Actualizado el 2026-12-21 04:11 UTC. aviso: 9, manual_vacia: 9, ok: 31.
+Actualizado el 2026-12-21 11:47 UTC. aviso: 8, error_conserva: 3, manual_vacia: 9, ok: 29.
 
 `error_conserva` = la fuente falló y se muestra el último dato bueno. `manual_vacia` = la plantilla de data/manual/ no tiene datos todavía.
 
@@ -25,8 +25,8 @@ Actualizado el 2026-12-21 04:11 UTC. aviso: 9, manual_vacia: 9, ok: 31.
 | fis_calificacion | manual_vacia |  |  | 0 |  |
 | fis_deuda_gnc | manual_vacia |  |  | 0 |  |
 | fis_recaudo_bruto | ok | 2026-10-01 | 2026-12-21 | 322 |  |
-| int_brent | aviso | 2026-12-15 | 2026-12-21 | 9152 | salto: 7 saltos de más de 4 d.e. en el último año (int_brent/00 2026-07-23, int_brent/00 2026-10-02, int_brent/00 2026-11-04); 51 en toda la historia |
-| int_fed_piso | ok | 2026-12-20 | 2026-12-21 | 6579 |  |
+| int_brent | error_conserva | 2026-12-15 | 2026-12-21 | 9152 | HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU |
+| int_fed_piso | error_conserva | 2026-12-20 | 2026-12-21 | 6579 | HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL |
 | int_fed_techo | ok | 2026-12-20 | 2026-12-21 | 6579 |  |
 | lab_desempleo | ok | 2026-10-01 | 2026-12-21 | 310 |  |
 | lab_desempleo_desest | ok | 2026-10-01 | 2026-12-21 | 310 |  |
@@ -51,7 +51,7 @@ Actualizado el 2026-12-21 04:11 UTC. aviso: 9, manual_vacia: 9, ok: 31.
 | seg_secuestro | aviso | 2026-10-01 | 2026-12-21 | 93316 | salto: 1 saltos de más de 4 d.e. en el último año (seg_secuestro/27 2026-01-01); 5 en toda la historia |
 | seg_victimizacion | ok | 2023-01-01 | 2026-12-21 | 1 |  |
 | soc_gini | ok | 2025-01-01 | 2026-12-21 | 152 |  |
-| soc_ipm | ok | 2025-01-01 | 2026-12-21 | 264 |  |
+| soc_ipm | error_conserva | 2025-01-01 | 2026-12-21 | 264 | HTTPError: 502 Server Error: Bad Gateway for url: https://www.dane.gov.co/files/operaciones/PM/anex-PMultidimensional-Departamental-2025.xlsx |
 | soc_poblacion | ok | 2050-01-01 | 2026-12-21 | 1122 |  |
 | soc_pobreza_extrema | ok | 2025-01-01 | 2026-12-21 | 152 |  |
 | soc_pobreza_monetaria | ok | 2025-01-01 | 2026-12-21 | 152 |  |
