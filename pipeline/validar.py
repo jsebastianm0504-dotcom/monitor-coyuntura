@@ -5,7 +5,9 @@ Dos niveles:
   duplicadas, fechas futuras en series no anuales, o una historia que termina antes que la
   guardada).
 - aviso: la descarga se acepta, pero se marca (valores fuera del rango de `alertas`, saltos de más
-  de 4 desviaciones estándar). Las filas marcadas llevan el motivo en la columna `alerta`.
+  de 4 desviaciones estándar). Las filas marcadas llevan el motivo en la columna `alerta`; el
+  estado de la fuente solo avisa de los saltos del último año en el total nacional o en
+  departamentos (los municipios con pocos casos saltan con frecuencia).
 """
 
 import logging
@@ -100,20 +102,36 @@ def marcar_rango(df: pd.DataFrame, receta: dict) -> pd.Series:
     return fuera
 
 
+def cambios(valores: pd.Series) -> pd.Series:
+    """Cambio % si la serie es siempre positiva (el nivel no infla la escala); si no, diferencia."""
+    return valores.pct_change() if (valores > 0).all() else valores.diff()
+
+
 def marcar_saltos(df: pd.DataFrame, umbral: float = UMBRAL_SALTO) -> pd.Series:
-    """True donde el cambio frente al dato anterior supera `umbral` desviaciones estándar."""
+    """True donde el cambio frente al dato anterior supera `umbral` desviaciones estándar.
+
+    En series escalonadas (más de la mitad de los cambios son cero, como las tasas de política)
+    la escala se mide solo con los cambios distintos de cero.
+    """
     marcas = pd.Series(False, index=df.index)
     for _, grupo in df.sort_values("fecha").groupby(["id", "territorio"]):
         if len(grupo) < MINIMO_PARA_SALTOS:
             continue
-        cambios = grupo["valor"].diff()
-        desviacion = cambios.std()
-        if not desviacion or np.isnan(desviacion):
+        cambio = cambios(grupo["valor"]).replace([np.inf, -np.inf], np.nan)
+        validos = cambio.dropna()
+        base = validos[validos != 0] if (validos == 0).mean() > 0.5 else validos
+        desviacion = base.std()
+        if len(base) < 2 or not desviacion or np.isnan(desviacion):
             continue
-        marcas.loc[grupo.index] = (
-            (cambios - cambios.mean()).abs() / desviacion > umbral
-        ).to_numpy()
+        marcas.loc[grupo.index] = ((cambio - base.mean()).abs() / desviacion > umbral).to_numpy()
     return marcas
+
+
+def saltos_recientes(df: pd.DataFrame, marcas: pd.Series) -> pd.DataFrame:
+    """Saltos del último año de la serie en el total nacional o en departamentos."""
+    inicio = df["fecha"].max() - pd.DateOffset(years=1)
+    filtro = marcas & (df["fecha"] > inicio) & (df["territorio"].str.len() == 2)
+    return df.loc[filtro, ["fecha", "id", "territorio", "valor"]]
 
 
 def validar(
@@ -140,14 +158,17 @@ def validar(
                 f"{int(fuera.sum())} valores fuera de rango (último {ultima:%Y-%m-%d})",
             )
         )
-    if saltos.any():
-        ultima = salida.loc[saltos, "fecha"].max()
+    recientes = saltos_recientes(salida, saltos)
+    if not recientes.empty:
+        ejemplos = ", ".join(
+            f"{f.id}/{f.territorio} {f.fecha:%Y-%m-%d}" for f in recientes.tail(3).itertuples()
+        )
         hallazgos.append(
             _aviso(
                 rid,
                 "salto",
-                f"{int(saltos.sum())} saltos de más de {UMBRAL_SALTO:g} d.e. "
-                f"(último {ultima:%Y-%m-%d})",
+                f"{len(recientes)} saltos de más de {UMBRAL_SALTO:g} d.e. en el último año "
+                f"({ejemplos}); {int(saltos.sum())} en toda la historia",
             )
         )
     for h in hallazgos:

@@ -1,1 +1,1 @@
-sexta prueba (pipeline completo de la Fase 3)
+séptima prueba (saltos con cambio % y solo recientes)

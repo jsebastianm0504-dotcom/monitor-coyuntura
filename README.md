@@ -11,7 +11,7 @@ Streamlit Community Cloud. Costo: cero pesos.
 | 0 | Entorno: estructura, dependencias, pruebas | Hecha |
 | 1 | Diccionario de series y verificación de fuentes | Hecha (con pendientes) |
 | 2 | Extractores por fuente | Hecha para las 40 recetas verificadas (prueba en vivo en Actions) |
-| 3 | Transformaciones, validaciones y `estado_fuentes` | Pendiente |
+| 3 | Transformaciones, validaciones y `estado_fuentes` | Hecha |
 | 4 | Workflow diario de GitHub Actions | Pendiente |
 | 5 | App Streamlit | Pendiente |
 | 6 | Indicadores complementarios y "Qué cambió esta semana" | Pendiente |
@@ -39,6 +39,8 @@ pip install -r requirements.txt
 
 ```powershell
 pytest              # corre todas las pruebas
+python -m pipeline.actualizar               # descarga, valida, transforma y guarda todo
+python -m pipeline.actualizar --solo mer_trm  # solo algunas recetas
 ruff check .        # revisa errores de estilo y bugs comunes
 ruff format .       # da formato al código
 ```
@@ -78,6 +80,24 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 4. **Estado de fuentes.** Por serie: último dato, última descarga exitosa, último error y
    número de filas.
 
+### Archivos que produce `pipeline/actualizar.py`
+
+- `data/processed/series.parquet`: las 7 columnas del contrato 1, más `receta` (receta que
+  produjo la fila; una receta puede dar varias series hijas), `alerta` (`fuera_de_rango`,
+  `salto` o vacío) y una columna por transformación (vacía si la receta no la pide).
+- `data/processed/estado_fuentes.parquet` y `docs/estado_fuentes.md`: una fila por receta con
+  `resultado` (`ok`, `aviso`, `error_conserva`, `error_sin_datos`, `manual_vacia`), último dato,
+  última descarga exitosa, último intento, filas, último error y avisos.
+
+### Validaciones
+
+- **Errores** (la descarga se rechaza y se conserva el último dato bueno): faltan columnas,
+  no hay filas, hay valores vacíos o fechas repetidas, hay fechas futuras (salvo series
+  anuales como las proyecciones de población) o la serie termina antes que la guardada.
+- **Avisos** (la descarga se acepta y las filas quedan marcadas en `alerta`): valores fuera
+  del rango `alertas` de la receta y cambios de más de 4 desviaciones estándar (con al menos
+  24 datos).
+
 ## Reglas clave
 
 - Ningún dato, URL o código de serie se escribe sin haberlo verificado en vivo.
@@ -85,10 +105,11 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 - Las claves de API van en variables de entorno o en los Secrets de GitHub, nunca en el código.
 - Una fuente por serie. Cada descarga reemplaza la serie completa (hay revisiones).
 
-## Prueba en vivo de los extractores
+## Prueba en vivo del pipeline
 
-En GitHub, pestaña **Actions → Prueba en vivo de extractores → Run workflow**. El informe queda en
-`docs/prueba_en_vivo.md`. Opcional: guardar una clave gratuita de FRED como Secret
+En GitHub, pestaña **Actions → Prueba en vivo de extractores → Run workflow**. Corre
+`pipeline.actualizar` y guarda `data/processed/` y `docs/estado_fuentes.md`. (`python -m
+pipeline.prueba_en_vivo` sigue disponible para probar solo los extractores.) Opcional: guardar una clave gratuita de FRED como Secret
 `FRED_API_KEY` (Settings → Secrets and variables → Actions) para evitar los bloqueos 403.
 
 ## Notas técnicas

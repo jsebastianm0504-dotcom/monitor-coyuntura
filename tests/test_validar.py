@@ -87,3 +87,32 @@ def test_salto_mayor_a_4_desviaciones():
 def test_saltos_requieren_historia_minima():
     valores = [1, 1, 1, 90, 1]
     assert not v.marcar_saltos(datos(valores)).any()
+
+
+def test_saltos_antiguos_no_generan_aviso():
+    valores = [50 + (i % 2) for i in range(40)]
+    valores[5] = 95
+    salida, hallazgos = v.validar(datos(valores), RECETA)
+    assert "salto" not in tipos(hallazgos)
+    assert (salida["alerta"] == "salto").any()  # la fila sí queda marcada
+
+
+def test_aviso_de_salto_ignora_municipios():
+    valores = [1 + (i % 2) for i in range(40)]
+    valores[-1] = 60
+    df = datos(valores).assign(territorio="05001")
+    _, hallazgos = v.validar(df, {**RECETA, "alertas": {}})
+    assert "salto" not in tipos(hallazgos)
+
+
+def test_serie_escalonada_no_marca_cada_cambio():
+    valores = [10.0 + 0.25 * ((i // 5) % 3) for i in range(150)]  # sube y baja cada 5 datos
+    assert not v.marcar_saltos(datos(valores)).any()
+    valores[-1] = 20.0
+    assert v.marcar_saltos(datos(valores)).iloc[-1]
+
+
+def test_serie_positiva_usa_cambio_porcentual():
+    # crece 1 % al mes: la diferencia en nivel aumenta, pero el cambio % no salta
+    valores = [100 * 1.01**i * (1 + 0.002 * (i % 3)) for i in range(120)]
+    assert not v.marcar_saltos(datos(valores)).any()
