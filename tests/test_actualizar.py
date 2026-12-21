@@ -1,0 +1,227 @@
+"""Pruebas del orquestador con extractores falsos (sin internet)."""
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from pipeline import actualizar as a
+
+
+def descarga(
+    id_: str, valores: list[float], territorio: str = "00", inicio: str = "2024-01-01"
+) -> pd.DataFrame:
+    fechas = pd.date_range(inicio, periods=len(valores), freq="MS")
+    return pd.DataFrame(
+        {
+            "fecha": fechas,
+            "id": id_,
+            "territorio": territorio,
+            "valor": [float(x) for x in valores],
+            "unidad": "u",
+            "fuente": "prueba",
+            "fecha_descarga": pd.Timestamp("2026-12-20"),
+        }
+    )
+
+
+RECETAS = [
+    {
+        "id": "pre_ipc_total",
+        "nombre": "IPC",
+        "estado": "verificado",
+        "extractor": "falso",
+        "frecuencia": "mensual",
+        "unidad": "índice",
+        "transformaciones": ["var_mensual"],
+        "alertas": {},
+    },
+    {
+        "id": "fis_recaudo",
+        "nombre": "Recaudo",
+        "estado": "verificado",
+        "extractor": "falso",
+        "frecuencia": "mensual",
+        "unidad": "pesos",
+        "transformaciones": ["real"],
+        "alertas": {"minimo": 0},
+    },
+    {
+        "id": "pendiente",
+        "nombre": "P",
+        "estado": "pendiente",
+        "frecuencia": "mensual",
+        "unidad": "u",
+    },
+    {
+        "id": "man",
+        "nombre": "Manual",
+        "estado": "manual",
+        "frecuencia": "mensual",
+        "unidad": "u",
+        "parametros": {"plantilla": "data/manual/man.csv", "fuente": "Defensoría"},
+    },
+]
+
+
+@pytest.fixture
+def entorno(tmp_path: Path) -> tuple[Path, tuple[Path, Path, Path]]:
+    (tmp_path / "data" / "manual").mkdir(parents=True)
+    (tmp_path / "data" / "manual" / "man.csv").write_text(
+        "fecha,id,territorio,valor,unidad,fuente,nota\n", encoding="utf-8"
+    )
+    rutas = (
+        tmp_path / "data" / "processed" / "series.parquet",
+        tmp_path / "data" / "processed" / "estado_fuentes.parquet",
+        tmp_path / "docs" / "estado_fuentes.md",
+    )
+    return tmp_path, rutas
+
+
+def falso(respuestas: dict):
+    def extraer(receta: dict) -> pd.DataFrame:
+        respuesta = respuestas[receta["id"]]
+        if isinstance(respuesta, Exception):
+            raise respuesta
+        return respuesta
+
+    return extraer
+
+
+def test_corrida_completa(entorno):
+    raiz, rutas = entorno
+    extraer = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+            "fis_recaudo": descarga("fis_recaudo", [50, 55]),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, extraer, raiz).set_index("receta")
+    assert set(estado.index) == {"pre_ipc_total", "fis_recaudo", "man"}  # pendiente no se procesa
+    assert estado.loc["fis_recaudo", "resultado"] == "ok"
+    assert estado.loc["man", "resultado"] == "manual_vacia"
+    series = pd.read_parquet(rutas[0])
+    assert list(series.columns) == a.COLUMNAS_SERIES
+    recaudo = series[series["id"] == "fis_recaudo"]
+    assert list(recaudo["real"]) == pytest.approx([55.0, 55.0])  # deflactado con el IPC
+    assert "fis_recaudo" in rutas[2].read_text(encoding="utf-8")
+
+
+def test_fuente_caida_conserva_ultimo_dato_bueno(entorno):
+    raiz, rutas = entorno
+    bueno = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+            "fis_recaudo": descarga("fis_recaudo", [50, 55]),
+        }
+    )
+    a.actualizar(RECETAS, rutas, bueno, raiz)
+    primera = pd.read_parquet(rutas[1]).set_index("receta")
+    caido = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100, 110, 121]),
+            "fis_recaudo": ConnectionError("502 Bad Gateway"),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, caido, raiz).set_index("receta")
+    assert estado.loc["fis_recaudo", "resultado"] == "error_conserva"
+    assert "502" in estado.loc["fis_recaudo", "ultimo_error"]
+    assert (
+        estado.loc["fis_recaudo", "ultima_descarga_exitosa"]
+        == primera.loc["fis_recaudo", "ultima_descarga_exitosa"]
+    )
+    series = pd.read_parquet(rutas[0])
+    assert len(series[series["id"] == "fis_recaudo"]) == 2
+    assert len(series[series["id"] == "pre_ipc_total"]) == 3
+
+
+def test_descarga_que_no_valida_se_rechaza(entorno):
+    raiz, rutas = entorno
+    a.actualizar(
+        RECETAS,
+        rutas,
+        falso(
+            {
+                "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+                "fis_recaudo": descarga("fis_recaudo", [50, 55, 60]),
+            }
+        ),
+        raiz,
+    )
+    corta = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+            "fis_recaudo": descarga("fis_recaudo", [50]),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, corta, raiz).set_index("receta")
+    assert estado.loc["fis_recaudo", "resultado"] == "error_conserva"
+    assert "termina antes" in estado.loc["fis_recaudo", "ultimo_error"]
+    assert len(pd.read_parquet(rutas[0]).query("id == 'fis_recaudo'")) == 3
+
+
+def test_primer_fallo_sin_datos(entorno):
+    raiz, rutas = entorno
+    extraer = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100]),
+            "fis_recaudo": TimeoutError("sin respuesta"),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, extraer, raiz).set_index("receta")
+    assert estado.loc["fis_recaudo", "resultado"] == "error_sin_datos"
+
+
+def test_aviso_no_bloquea(entorno):
+    raiz, rutas = entorno
+    extraer = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100]),
+            "fis_recaudo": descarga("fis_recaudo", [-5, 10]),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, extraer, raiz).set_index("receta")
+    assert estado.loc["fis_recaudo", "resultado"] == "aviso"
+    series = pd.read_parquet(rutas[0]).query("id == 'fis_recaudo'")
+    assert list(series["alerta"]) == ["fuera_de_rango", ""]
+
+
+def test_plantilla_manual_con_datos(entorno):
+    raiz, rutas = entorno
+    (raiz / "data" / "manual" / "man.csv").write_text(
+        "fecha,id,territorio,valor,unidad,fuente,nota\n2026-10-01,man,,3,casos,,\n2026-11-01,man,05,1,casos,,\n",
+        encoding="utf-8",
+    )
+    manual = a.leer_manual(RECETAS[3], raiz)
+    assert list(manual["territorio"]) == ["00", "05"]
+    assert set(manual["fuente"]) == {"Defensoría"}
+    extraer = falso(
+        {
+            "pre_ipc_total": descarga("pre_ipc_total", [100]),
+            "fis_recaudo": descarga("fis_recaudo", [1]),
+        }
+    )
+    estado = a.actualizar(RECETAS, rutas, extraer, raiz).set_index("receta")
+    assert estado.loc["man", "resultado"] == "ok"
+
+
+def test_solo_una_receta_conserva_las_demas(entorno):
+    raiz, rutas = entorno
+    a.actualizar(
+        RECETAS,
+        rutas,
+        falso(
+            {
+                "pre_ipc_total": descarga("pre_ipc_total", [100, 110]),
+                "fis_recaudo": descarga("fis_recaudo", [50, 55]),
+            }
+        ),
+        raiz,
+    )
+    a.actualizar(
+        [RECETAS[1]], rutas, falso({"fis_recaudo": descarga("fis_recaudo", [50, 55, 60])}), raiz
+    )
+    series = pd.read_parquet(rutas[0])
+    assert len(series.query("id == 'pre_ipc_total'")) == 2
+    assert len(series.query("id == 'fis_recaudo'")) == 3
+    assert len(pd.read_parquet(rutas[1])) == 3
