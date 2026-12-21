@@ -32,8 +32,23 @@ TRIMESTRES = {"I": 1, "II": 4, "III": 7, "IV": 10}
 _ultima_peticion = 0.0
 
 
+_CACHE: dict[tuple, bytes] = {}
+
+
 def descargar(url: str, params: dict | None = None, intentos: int = 3) -> bytes:
-    """Descarga una URL con User-Agent descriptivo, pausa entre peticiones y reintentos."""
+    """Descarga una URL con User-Agent descriptivo, pausa entre peticiones y reintentos.
+
+    Guarda en memoria lo descargado durante la ejecución: si dos series usan el mismo anexo,
+    se pide una sola vez a la fuente.
+    """
+    clave = (url, tuple(sorted((params or {}).items())))
+    if clave not in _CACHE:
+        _CACHE[clave] = _descargar_sin_cache(url, params, intentos)
+    return _CACHE[clave]
+
+
+def _descargar_sin_cache(url: str, params: dict | None, intentos: int) -> bytes:
+    """Petición HTTP con pausa mínima entre llamadas y reintentos con espera creciente."""
     global _ultima_peticion
     for intento in range(1, intentos + 1):
         espera = PAUSA_SEG - (time.monotonic() - _ultima_peticion)
