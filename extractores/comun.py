@@ -75,7 +75,7 @@ def _descargar_sin_cache(
             log.warning("Intento %d/%d falló para %s: %s", intento, intentos, url, motivo)
             if intento == intentos:
                 raise
-            time.sleep(PAUSA_SEG * intento * 2)
+            time.sleep(PAUSA_SEG * 5 * intento)  # 15 s, 30 s: los 502 del DANE suelen ser breves
     raise RuntimeError("inalcanzable")
 
 

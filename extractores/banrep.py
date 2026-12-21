@@ -60,7 +60,7 @@ def extraer(receta: dict) -> pd.DataFrame:
         consulta = {"dimensionAtObservation": "TIME_PERIOD", "detail": "full", "format": "csv"}
         return leer_sdmx(descargar(p["url"], params=consulta), receta)
     if receta["extractor"] == "banrep_suameca":
-        return leer_suameca(
-            descargar(p["url"], params={"idSerie": p["id_serie"], "tipoDato": 0}), receta
-        )
+        consulta = {"idSerie": p["id_serie"], "tipoDato": 0}
+        contenido = descargar(p["url"], params=consulta, verificar=_verificacion_suameca())
+        return leer_suameca(contenido, receta)
     raise ValueError(f"Extractor no soportado por banrep.py: {receta['extractor']}")

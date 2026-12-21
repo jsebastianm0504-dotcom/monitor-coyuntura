@@ -358,3 +358,19 @@ def test_fred_api_json_descarta_no_numericos() -> None:
     df = fred.leer_api(contenido, RECETAS["int_brent"])
     validar_contrato(df)
     assert len(df) == 1 and valor(df, "2026-12-15") == 83.33
+
+
+def test_suameca_usa_paquete_con_certificado_intermedio(monkeypatch: pytest.MonkeyPatch) -> None:
+    usado = {}
+
+    def falso(url: str, params: dict | None = None, verificar: bool | str = True) -> bytes:
+        usado["verificar"] = verificar
+        return (FIX / "banrep" / "suameca_15136.json").read_bytes()
+
+    monkeypatch.setattr(banrep, "descargar", falso)
+    banrep.extraer(RECETAS["ext_cuenta_corriente"])
+    if banrep.INTERMEDIO.exists():
+        contenido = Path(usado["verificar"]).read_bytes()
+        assert banrep.INTERMEDIO.read_bytes() in contenido
+    else:
+        assert usado["verificar"] is True
