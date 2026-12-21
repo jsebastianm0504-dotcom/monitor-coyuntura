@@ -1,9 +1,10 @@
 """Lectura de datos para la app (DuckDB sobre los parquet, con caché de Streamlit)."""
 
 import duckdb
-import logica
 import pandas as pd
 import streamlit as st
+
+import logica
 
 SERIES = logica.RAIZ / "data" / "processed" / "series.parquet"
 ESTADO = logica.RAIZ / "data" / "processed" / "estado_fuentes.parquet"

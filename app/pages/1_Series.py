@@ -5,11 +5,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import pandas as pd  # noqa: E402
+import streamlit as st  # noqa: E402
+
 import datos  # noqa: E402
 import graficos  # noqa: E402
 import logica  # noqa: E402
-import pandas as pd  # noqa: E402
-import streamlit as st  # noqa: E402
 
 st.set_page_config(page_title="Series · Monitor de coyuntura", layout="wide")
 

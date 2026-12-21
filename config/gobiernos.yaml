@@ -1,0 +1,56 @@
+# Periodos presidenciales de Colombia (posesión el 7 de agosto; Constitución de 1991, art. 190).
+# Cada mandato es un periodo; los presidentes reelegidos tienen dos mandatos.
+# Verificación del mandato 2026-2030: prensa del 7 de agosto de 2026 (Semana, El Universal,
+# Valora Analitik, El Comercio/EFE), consultada el 21 de diciembre de 2026.
+# "fin" vacío = mandato en curso. Las fechas de "fin" son la posesión del sucesor.
+gobiernos:
+  - id: gaviria
+    presidente: César Gaviria
+    mandato: 1990-1994
+    inicio: 1990-08-07
+    fin: 1994-08-07
+  - id: samper
+    presidente: Ernesto Samper
+    mandato: 1994-1998
+    inicio: 1994-08-07
+    fin: 1998-08-07
+  - id: pastrana
+    presidente: Andrés Pastrana
+    mandato: 1998-2002
+    inicio: 1998-08-07
+    fin: 2002-08-07
+  - id: uribe_1
+    presidente: Álvaro Uribe
+    mandato: 2002-2006
+    inicio: 2002-08-07
+    fin: 2006-08-07
+  - id: uribe_2
+    presidente: Álvaro Uribe
+    mandato: 2006-2010
+    inicio: 2006-08-07
+    fin: 2010-08-07
+  - id: santos_1
+    presidente: Juan Manuel Santos
+    mandato: 2010-2014
+    inicio: 2010-08-07
+    fin: 2014-08-07
+  - id: santos_2
+    presidente: Juan Manuel Santos
+    mandato: 2014-2018
+    inicio: 2014-08-07
+    fin: 2018-08-07
+  - id: duque
+    presidente: Iván Duque
+    mandato: 2018-2022
+    inicio: 2018-08-07
+    fin: 2022-08-07
+  - id: petro
+    presidente: Gustavo Petro
+    mandato: 2022-2026
+    inicio: 2022-08-07
+    fin: 2026-08-07
+  - id: de_la_espriella
+    presidente: Abelardo de la Espriella
+    mandato: 2026-2030
+    inicio: 2026-08-07
+    fin:

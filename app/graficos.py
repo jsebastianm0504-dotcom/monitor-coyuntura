@@ -6,9 +6,10 @@ ejes con unidades, líneas de 2 px, rejilla discreta y una sola escala vertical.
 
 import textwrap
 
-import logica
 import pandas as pd
 import plotly.graph_objects as go
+
+import logica
 
 TEXTO = "#191919"
 TEXTO_SECUNDARIO = "#666666"
@@ -143,3 +144,114 @@ def barras_territoriales(
     fig.update_xaxes(title={"text": eje_y(meta, medida)}, showgrid=True, gridcolor=REJILLA)
     fig.update_yaxes(title=None, showgrid=False)
     return fig
+
+
+def barras_periodos(
+    tabla: pd.DataFrame,
+    estadistico: str,
+    titulo: str,
+    eje: str,
+    meta: logica.Serie,
+    corte: pd.Timestamp | None,
+    texto_valor,
+) -> go.Figure:
+    """Una barra por periodo, en orden cronológico; los periodos en curso o con datos
+    parciales van rayados."""
+    etiquetas = [
+        f"{p}<br>(en curso)" if en_curso else f"{p}<br>(datos parciales)" if parcial else p
+        for p, en_curso, parcial in zip(
+            tabla["periodo"], tabla["en_curso"], tabla["parcial"], strict=True
+        )
+    ]
+    incompletos = (tabla["en_curso"] | tabla["parcial"]).tolist()
+    fig = go.Figure(
+        go.Bar(
+            x=etiquetas,
+            y=tabla[estadistico],
+            marker={
+                "color": meta.color,
+                "cornerradius": 4,
+                "line": {"color": "#ffffff", "width": 1},
+                "pattern": {
+                    "shape": ["/" if c else "" for c in incompletos],
+                    "fgcolor": "#ffffff",
+                    "fillmode": "overlay",
+                    "solidity": 0.35,
+                },
+            },
+            text=[texto_valor(v) for v in tabla[estadistico]],
+            textposition="outside",
+            cliponaxis=False,
+            textfont={"color": TEXTO, "size": 12},
+            hovertemplate="%{x}<br><b>%{text}</b><extra></extra>",
+        )
+    )
+    if (tabla[estadistico].dropna() < 0).any():
+        fig.add_hline(y=0, line={"color": TEXTO_SECUNDARIO, "width": 1})
+    fig = _estilo(fig, titulo, pie_de_grafica(meta, corte), eje, 460)
+    fig.update_xaxes(tickangle=0, automargin=True)
+    return fig
+
+
+def lineas_trayectorias(
+    datos: pd.DataFrame, titulo: str, eje: str, meta: logica.Serie, corte: pd.Timestamp | None
+) -> go.Figure:
+    """Una línea por mandato, alineadas por meses desde la posesión, con su nombre al final."""
+    fig = go.Figure()
+    for nombre, grupo in datos.groupby("periodo", sort=False):
+        color = grupo["color"].iloc[0]
+        punteada = bool(grupo["segundo_mandato"].iloc[0])
+        fig.add_trace(
+            go.Scatter(
+                x=grupo["meses"],
+                y=grupo["y"],
+                mode="lines" if len(grupo) > 1 else "markers",
+                name=nombre,
+                line={"color": color, "width": 2, "dash": "dot" if punteada else "solid"},
+                marker={"color": color, "size": 9},
+                customdata=grupo["fecha"],
+                hovertemplate=f"{nombre}<br>%{{customdata|%b %Y}}<br><b>%{{y:,.2f}}</b>"
+                "<extra></extra>",
+            )
+        )
+    if datos["periodo"].nunique() <= 4:
+        for etiqueta in etiquetas_finales(datos):
+            fig.add_annotation(**etiqueta)
+    fig = _estilo(fig, titulo, pie_de_grafica(meta, corte), eje, 500)
+    fig.update_layout(
+        showlegend=True,
+        legend={"orientation": "h", "y": -0.25, "x": 0, "yanchor": "top", "font": {"size": 11}},
+        hovermode="closest",
+        margin={"r": 140, "b": 110},
+    )
+    alcance = datos["meses"].max()
+    paso = 1 if alcance <= 12 else 3 if alcance <= 24 else 6
+    fig.update_xaxes(title={"text": "meses desde la posesión"}, dtick=paso, showgrid=True,
+                     gridcolor=REJILLA)  # fmt: skip
+    return fig
+
+
+def etiquetas_finales(datos: pd.DataFrame, separacion: float = 0.07) -> list[dict]:
+    """Nombre de cada línea junto a su último punto, separando los que quedarían encimados.
+
+    `separacion` es la distancia mínima entre etiquetas como fracción del rango vertical.
+    """
+    finales = datos.groupby("periodo", sort=False).tail(1).sort_values("y")
+    rango = (datos["y"].max() - datos["y"].min()) or 1.0
+    minimo = separacion * rango
+    posiciones: list[float] = []
+    for y in finales["y"]:
+        posiciones.append(max(y, posiciones[-1] + minimo) if posiciones else y)
+    extremo = datos["meses"].max()
+    return [
+        {
+            "x": extremo,
+            "y": y,
+            "text": fila.periodo,
+            "showarrow": False,
+            "xanchor": "left",
+            "xshift": 8,
+            "font": {"size": 11, "color": TEXTO},
+        }  # fmt: skip
+        for fila, y in zip(finales.itertuples(), posiciones, strict=True)
+    ]

@@ -200,7 +200,13 @@ DATOS_REALES = (RAIZ / "data" / "processed" / "series.parquet").exists()
 @pytest.mark.skipif(not DATOS_REALES, reason="sin data/processed/series.parquet")
 @pytest.mark.parametrize(
     "pagina",
-    ["Inicio.py", "pages/1_Series.py", "pages/2_Territorios.py", "pages/3_Estado_de_fuentes.py"],
+    [
+        "Inicio.py",
+        "pages/1_Series.py",
+        "pages/2_Gobiernos.py",
+        "pages/2_Territorios.py",
+        "pages/3_Estado_de_fuentes.py",
+    ],
 )
 def test_pagina_corre_sin_errores(pagina):
     from streamlit.testing.v1 import AppTest
@@ -221,3 +227,14 @@ def test_territorios_con_homicidios():
     serie.select_index(serie.options.index(homicidio)).run()
     assert not app.exception
     assert app.selectbox[1].value == "tasa_100k"  # en delitos se compara la tasa por defecto
+
+
+@pytest.mark.skipif(not DATOS_REALES, reason="sin data/processed/series.parquet")
+@pytest.mark.parametrize("modo", ["Mismos primeros meses", "Periodos personalizados"])
+def test_gobiernos_en_cada_modo(modo):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(RAIZ / "app" / "pages" / "2_Gobiernos.py"), default_timeout=120)
+    app.run()
+    app.radio[0].set_value(modo).run()
+    assert not app.exception

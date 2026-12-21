@@ -8,6 +8,10 @@ target-version = "py312"
 # E/F: errores básicos, I: orden de imports, UP: sintaxis moderna, B: errores comunes
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.isort]
+# Módulos propios (la app importa sus módulos por nombre desde app/).
+known-first-party = ["extractores", "pipeline", "datos", "gobiernos", "graficos", "logica"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

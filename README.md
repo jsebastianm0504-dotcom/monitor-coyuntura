@@ -51,6 +51,7 @@ ruff format .       # da formato al código
 catalogo/indicadores.csv         Catálogo de indicadores (fuente de verdad de metadatos)
 catalogo/ids_nucleo.csv          ID de cada serie Núcleo y su estado (verificado/pendiente/manual)
 config/series.yaml               Una receta por serie
+config/gobiernos.yaml            Mandatos presidenciales (inicio y fin) para comparar periodos
 extractores/<fuente>.py          Un módulo por fuente
 pipeline/transformar.py          Transformaciones declaradas en las recetas
 pipeline/validar.py              Validaciones antes de guardar
@@ -125,13 +126,19 @@ catalogo/divipola_departamentos.csv  Códigos DIVIPOLA de departamentos (de las 
 
 ## App (Streamlit)
 
-Cuatro páginas, todas leen `data/processed/` con DuckDB:
+Cinco páginas, todas leen `data/processed/` con DuckDB:
 
 - **Inicio**: una tarjeta por serie con total nacional: último dato, cambio en un año y
   evolución reciente. En índices y PIB el número grande es la variación anual. Verde o rojo
   según si el cambio es favorable; gris cuando no tiene un sentido claro (TRM, tasas).
 - **Series**: historia de cualquier serie, territorio y transformación, con el hallazgo como
   título, fuente y fecha de descarga visibles, quiebres marcados y tabla de datos.
+- **Gobiernos**: compara una serie entre mandatos presidenciales (promedio, cambio en el
+  periodo o último dato) en tres modos: mandatos completos (con opción de unir las
+  reelecciones), los mismos primeros N meses de cada mandato (para comparar con el gobierno en
+  curso) y periodos personalizados. Incluye la trayectoria de cada mandato alineada por meses
+  desde la posesión. Los periodos en curso o con datos parciales van rayados y no cuentan para
+  el título. Los mandatos están en `config/gobiernos.yaml`.
 - **Territorios**: departamentos de mayor a menor en un periodo, con el total nacional como
   referencia (en delitos, la tasa por 100.000 habitantes de los últimos 12 meses).
 - **Estado de fuentes**: resultado de la última actualización por receta.
