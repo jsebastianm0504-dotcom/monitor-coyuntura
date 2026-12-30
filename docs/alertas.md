@@ -1,12 +1,12 @@
 # Alertas del monitor
 
-Calculadas el 2026-12-29. Altas: 3, medias: 6, bajas: 9.
+Calculadas el 2026-12-30. Altas: 3, medias: 6, bajas: 9.
 
 | severidad | tipo | receta | desde | detalle |
 |---|---|---|---|---|
-| alta | Fuente caída varios días | seg_extorsion | 2026-12-24 | 8 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
-| alta | Fuente caída varios días | seg_homicidio | 2026-12-24 | 8 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
-| alta | Fuente caída varios días | seg_secuestro | 2026-12-24 | 8 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
+| alta | Fuente caída varios días | seg_extorsion | 2026-12-24 | 9 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
+| alta | Fuente caída varios días | seg_homicidio | 2026-12-24 | 9 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
+| alta | Fuente caída varios días | seg_secuestro | 2026-12-24 | 9 actualizaciones seguidas fallando; se muestra el dato bueno de 2026-10-01. Error: LookupError: No se encontró enlace (patrón='C\\.S_DELICTIVO_MENSUAL_ANUAL_.*\\.xlsx', texto=None) en https://www.policia.gov.co/estadistica-delictiva |
 | media | Serie desactualizada | seg_victimizacion | 2026-12-21 | el último dato es de 2023-01-01; con su frecuencia y rezago debería haber uno más reciente desde 2025-10-29 |
 | media | Salto reciente | ext_cuenta_corriente | 2026-12-21 | 1 saltos de más de 4 d.e. en el último año (ext_cuenta_corriente/00 2026-04-01); 1 en toda la historia |
 | media | Salto reciente | ext_exportaciones_tradicionales | 2026-12-21 | 2 saltos de más de 4 d.e. en el último año (ext_exportaciones_tradicionales_no_tradicionales/00 2026-01-01, ext_exportaciones_tradicionales_tradicionales/00 2026-01-01); 4 en toda la historia |
